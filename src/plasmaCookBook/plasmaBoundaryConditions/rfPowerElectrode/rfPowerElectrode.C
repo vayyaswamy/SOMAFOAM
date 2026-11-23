@@ -44,6 +44,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     bias_(0),
     charge_(0),
     lastVoltage_(0),
+    startVoltage_(0),
+    powerQuadrature_("end"),
+    cycleEnergyEnd_(0),
     cycle_(-1),
     cycleTime_(0),
     cycleCharge_(0),
@@ -91,6 +94,16 @@ Foam::rfPowerElectrode::rfPowerElectrode
     bias_(dict.lookupOrDefault<scalar>("bias", 0)),
     charge_(dict.lookupOrDefault<scalar>("charge", 0)),
     lastVoltage_(dict.lookupOrDefault<scalar>("lastVoltage", 0)),
+    startVoltage_
+    (
+        dict.lookupOrDefault<scalar>
+        (
+            "startVoltage",
+            dict.lookupOrDefault<scalar>("lastVoltage", 0)
+        )
+    ),
+    powerQuadrature_(dict.lookupOrDefault<word>("powerQuadrature", "end")),
+    cycleEnergyEnd_(dict.lookupOrDefault<scalar>("cycleEnergyEnd", 0)),
     cycle_(dict.lookupOrDefault<label>("cycle", -1)),
     cycleTime_(dict.lookupOrDefault<scalar>("cycleTime", 0)),
     cycleCharge_(dict.lookupOrDefault<scalar>("cycleCharge", 0)),
@@ -230,6 +243,17 @@ Foam::rfPowerElectrode::rfPowerElectrode
             << " 0 <= gainRelaxation <= 1" << exit(FatalIOError);
     }
 
+    if (powerQuadrature_ != "end" && powerQuadrature_ != "midpoint")
+    {
+        FatalIOErrorIn
+        (
+            "rfPowerElectrode::rfPowerElectrode(...)",
+            dict
+        )   << "Unknown powerQuadrature " << powerQuadrature_
+            << "; valid entries are end and midpoint"
+            << exit(FatalIOError);
+    }
+
     if
     (
         blockingCapacitor_ != "ideal"
@@ -304,6 +328,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     bias_(ptf.bias_),
     charge_(ptf.charge_),
     lastVoltage_(ptf.lastVoltage_),
+    startVoltage_(ptf.startVoltage_),
+    powerQuadrature_(ptf.powerQuadrature_),
+    cycleEnergyEnd_(ptf.cycleEnergyEnd_),
     cycle_(ptf.cycle_),
     cycleTime_(ptf.cycleTime_),
     cycleCharge_(ptf.cycleCharge_),
@@ -346,6 +373,9 @@ Foam::rfPowerElectrode::rfPowerElectrode(const rfPowerElectrode& ptf)
     bias_(ptf.bias_),
     charge_(ptf.charge_),
     lastVoltage_(ptf.lastVoltage_),
+    startVoltage_(ptf.startVoltage_),
+    powerQuadrature_(ptf.powerQuadrature_),
+    cycleEnergyEnd_(ptf.cycleEnergyEnd_),
     cycle_(ptf.cycle_),
     cycleTime_(ptf.cycleTime_),
     cycleCharge_(ptf.cycleCharge_),
@@ -392,6 +422,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     bias_(ptf.bias_),
     charge_(ptf.charge_),
     lastVoltage_(ptf.lastVoltage_),
+    startVoltage_(ptf.startVoltage_),
+    powerQuadrature_(ptf.powerQuadrature_),
+    cycleEnergyEnd_(ptf.cycleEnergyEnd_),
     cycle_(ptf.cycle_),
     cycleTime_(ptf.cycleTime_),
     cycleCharge_(ptf.cycleCharge_),
@@ -428,6 +461,7 @@ void Foam::rfPowerElectrode::advance()
         // First call: nothing to add yet
         cycle_ = label(floor(tLast*frequency_ + 1e-9));
         currentTarget_ = targetPower((cycle_ + 0.5)/frequency_);
+        startVoltage_ = lastVoltage_;
 
         if (tracking_ == "learning")
         {
@@ -456,7 +490,18 @@ void Foam::rfPowerElectrode::advance()
 
     cycleTime_ += dtLast;
     cycleCharge_ += current*dtLast;
-    cycleEnergy_ += lastVoltage_*current*dtLast;
+    if (powerQuadrature_ == "midpoint")
+    {
+        cycleEnergy_ += 0.5*(startVoltage_ + lastVoltage_)*current*dtLast;
+        cycleEnergyEnd_ += lastVoltage_*current*dtLast;
+    }
+    else
+    {
+        cycleEnergy_ += lastVoltage_*current*dtLast;
+    }
+
+    // The end of this step is the start of the next one
+    startVoltage_ = lastVoltage_;
 
     if (blockingCapacitor_ == "physical")
     {
@@ -590,11 +635,19 @@ void Foam::rfPowerElectrode::advance()
         << (blockingCapacitor_ == "physical" ? bias_ - charge_/capacitance_ : bias_)
         << " P " << meanPower
         << " I " << meanCurrent
-        << " target " << targetDone << endl;
+        << " target " << targetDone;
+
+    if (powerQuadrature_ == "midpoint")
+    {
+        Info<< " Pend " << cycleEnergyEnd_/cycleTime_;
+    }
+
+    Info<< endl;
 
     cycleTime_ = 0;
     cycleCharge_ = 0;
     cycleEnergy_ = 0;
+    cycleEnergyEnd_ = 0;
 }
 
 
@@ -793,6 +846,16 @@ void Foam::rfPowerElectrode::write(Ostream& os) const
     os.writeKeyword("charge") << charge_ << token::END_STATEMENT << nl;
     os.writeKeyword("lastVoltage")
         << lastVoltage_ << token::END_STATEMENT << nl;
+
+    if (powerQuadrature_ != "end")
+    {
+        os.writeKeyword("powerQuadrature")
+            << powerQuadrature_ << token::END_STATEMENT << nl;
+        os.writeKeyword("startVoltage")
+            << startVoltage_ << token::END_STATEMENT << nl;
+        os.writeKeyword("cycleEnergyEnd")
+            << cycleEnergyEnd_ << token::END_STATEMENT << nl;
+    }
     os.writeKeyword("cycle") << cycle_ << token::END_STATEMENT << nl;
     os.writeKeyword("cycleTime") << cycleTime_ << token::END_STATEMENT << nl;
     os.writeKeyword("cycleCharge")

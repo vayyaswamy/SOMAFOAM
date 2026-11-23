@@ -52,6 +52,20 @@ Description
 
     The exponent 1/2 corresponds to a power proportional to the square of
     the amplitude. A is kept below amplitudeMax.
+    Energy of a time step (powerQuadrature):
+        end       V I dt with the voltage V of the end of the step (default);
+        midpoint  (V0 + V)/2 I dt with the voltages of the start and the end
+                  of the step.
+    The total current of a step contains the displacement current
+    eps (E - E0)/dt, the change of the electrode charge over the step, so
+    the energy that the step delivers is the mean voltage of the step times
+    that charge. With the end voltage the displacement current adds
+    C (V - V0)^2/2 per step to the energy (C the capacitance of the
+    electrode), a spurious power of about C dt <(dV/dt)^2>/2 that is first
+    order in the step (about 1% of the 2 W of the GEC argon case at
+    dt = 1e-10 s); with midpoint the displacement current delivers no net
+    energy over a period, as it should. With midpoint the log line also
+    gives the power of the end rule, Pend.
 
     Blocking capacitor (blockingCapacitor):
 
@@ -173,6 +187,16 @@ class rfPowerElectrode
 
             //- Voltage applied in the last time step
             scalar lastVoltage_;
+
+            //- Voltage at the start of the last time step (midpoint rule)
+            scalar startVoltage_;
+
+            //- Energy quadrature of a step: end or midpoint
+            word powerQuadrature_;
+
+            //- Energy of the period in progress with the end rule
+            //  (diagnostic of the midpoint rule)
+            scalar cycleEnergyEnd_;
 
             //- Period in progress
             label cycle_;
