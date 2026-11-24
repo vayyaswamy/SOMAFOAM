@@ -23,6 +23,28 @@ Description
         cosFrequencyModulated   V  = amplitude cos(2 pi frequency t) + bias,
                                 applied directly, without the circuit
 
+    A small perturbation dVs(t) can be added to the source of the circuit
+    models, for the small-signal impedance of the discharge about a steady
+    state, with the optional subdictionary
+
+        perturbation
+        {
+            type        step;       // step, gaussian or multisine
+            amplitude   1;          // [V]
+            start       1e-4;       // [s], dVs = 0 before
+            width       1e-9;       // [s], rise time of the step (0: sharp),
+                                    // standard deviation of the gaussian
+                                    // (centred at start + 4 width), ramp-up
+                                    // time of the multisine
+            frequencies (1e6 2e6);  // [Hz], multisine only; each tone has
+                                    // the amplitude, Schroeder phases
+        }
+
+    With "log true;" the master processor appends one line per time step,
+    t Vs V I Ic QC (source and electrode potential, total and conduction
+    current, charge of the series capacitor), to
+    postProcessing/externalCircuit_<patch>.dat of the case.
+
     The current is the change of the charge Q on the electrode plus the
     conduction current Ic of the charged species from the electrode into the
     discharge,
@@ -127,6 +149,12 @@ class externalCircuitPotential
         //  for the field solved with that potential
         scalar lastPhiP_;
 
+        //- Perturbation of the source (empty: none)
+        dictionary perturbation_;
+
+        //- Write the circuit state of every time step
+        bool log_;
+
 
     // Private member functions
 
@@ -141,6 +169,12 @@ class externalCircuitPotential
 
         //- Source voltage at time t
         scalar sourceVoltage(const scalar t) const;
+
+        //- Perturbation of the source voltage at time t
+        scalar perturbationVoltage(const scalar t) const;
+
+        //- Append the state of the last completed step to the log
+        void writeLog(const scalar t, const scalar V, const scalar Ic) const;
 
 
 public:

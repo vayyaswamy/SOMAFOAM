@@ -14,6 +14,11 @@ look for license file include with distribution.
 #include "foamTime.H"
 #include "volFields.H"
 #include "surfaceFields.H"
+#include "OSspecific.H"
+#include "Switch.H"
+
+#include <fstream>
+#include <iomanip>
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -37,7 +42,9 @@ Foam::externalCircuitPotential::externalCircuitPotential
     I_(0),
     timeIndex_(-1),
     QeSet_(false),
-    lastPhiP_(GREAT)
+    lastPhiP_(GREAT),
+    perturbation_(),
+    log_(false)
 {}
 
 
@@ -62,7 +69,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
     I_(dict.lookupOrDefault<scalar>("I", 0)),
     timeIndex_(-1),
     QeSet_(dict.found("Qe")),
-    lastPhiP_(GREAT)
+    lastPhiP_(GREAT),
+    perturbation_
+    (
+        dict.found("perturbation")
+      ? dict.subDict("perturbation")
+      : dictionary()
+    ),
+    log_(dict.lookupOrDefault<Switch>("log", false))
 {
     if
     (
@@ -75,6 +89,37 @@ Foam::externalCircuitPotential::externalCircuitPotential
             << "Unknown model " << modelName_ << "; valid models are "
             << "directCurrent, sinFrequencyModulated and "
             << "cosFrequencyModulated" << exit(FatalIOError);
+    }
+
+    if (!perturbation_.empty())
+    {
+        const word type(perturbation_.lookup("type"));
+        const scalar width = perturbation_.lookupOrDefault<scalar>("width", 0);
+
+        if (type != "step" && type != "gaussian" && type != "multisine")
+        {
+            FatalIOErrorIn("externalCircuitPotential", dict)
+                << "Unknown perturbation type " << type << "; valid types "
+                << "are step, gaussian and multisine" << exit(FatalIOError);
+        }
+        if (type == "gaussian" && width <= 0)
+        {
+            FatalIOErrorIn("externalCircuitPotential", dict)
+                << "The gaussian perturbation needs width > 0"
+                << exit(FatalIOError);
+        }
+        if (type == "multisine" && !perturbation_.found("frequencies"))
+        {
+            FatalIOErrorIn("externalCircuitPotential", dict)
+                << "The multisine perturbation needs frequencies"
+                << exit(FatalIOError);
+        }
+        if (modelName_ == "cosFrequencyModulated")
+        {
+            FatalIOErrorIn("externalCircuitPotential", dict)
+                << "A perturbation needs a circuit model (directCurrent or "
+                << "sinFrequencyModulated)" << exit(FatalIOError);
+        }
     }
 
     if (dict.found("value"))
@@ -110,7 +155,9 @@ Foam::externalCircuitPotential::externalCircuitPotential
     I_(ptf.I_),
     timeIndex_(ptf.timeIndex_),
     QeSet_(ptf.QeSet_),
-    lastPhiP_(ptf.lastPhiP_)
+    lastPhiP_(ptf.lastPhiP_),
+    perturbation_(ptf.perturbation_),
+    log_(ptf.log_)
 {}
 
 
@@ -133,7 +180,9 @@ Foam::externalCircuitPotential::externalCircuitPotential
     I_(ptf.I_),
     timeIndex_(ptf.timeIndex_),
     QeSet_(ptf.QeSet_),
-    lastPhiP_(ptf.lastPhiP_)
+    lastPhiP_(ptf.lastPhiP_),
+    perturbation_(ptf.perturbation_),
+    log_(ptf.log_)
 {}
 
 
@@ -157,7 +206,9 @@ Foam::externalCircuitPotential::externalCircuitPotential
     I_(ptf.I_),
     timeIndex_(ptf.timeIndex_),
     QeSet_(ptf.QeSet_),
-    lastPhiP_(ptf.lastPhiP_)
+    lastPhiP_(ptf.lastPhiP_),
+    perturbation_(ptf.perturbation_),
+    log_(ptf.log_)
 {}
 
 
@@ -239,14 +290,106 @@ Foam::scalar Foam::externalCircuitPotential::sourceVoltage
         const scalar ramp =
             (rampTime_ > 0) ? 1 - Foam::exp(-t/rampTime_) : 1;
 
-        return a*ramp + bias_;
+        return a*ramp + bias_ + perturbationVoltage(t);
     }
     else if (modelName_ == "sinFrequencyModulated")
     {
-        return a*Foam::sin(2*mathematicalConstant::pi*frequency_*t) + bias_;
+        return
+            a*Foam::sin(2*mathematicalConstant::pi*frequency_*t) + bias_
+          + perturbationVoltage(t);
     }
 
     return a*Foam::cos(2*mathematicalConstant::pi*frequency_*t) + bias_;
+}
+
+
+Foam::scalar Foam::externalCircuitPotential::perturbationVoltage
+(
+    const scalar t
+) const
+{
+    if (perturbation_.empty())
+    {
+        return 0;
+    }
+
+    const word type(perturbation_.lookup("type"));
+    const scalar dV = readScalar(perturbation_.lookup("amplitude"));
+    const scalar t0 = perturbation_.lookupOrDefault<scalar>("start", 0);
+    const scalar w = perturbation_.lookupOrDefault<scalar>("width", 0);
+
+    if (t < t0)
+    {
+        return 0;
+    }
+
+    const scalar tau = t - t0;
+
+    if (type == "step")
+    {
+        return (w > 0) ? dV*(1 - Foam::exp(-tau/w)) : dV;
+    }
+    else if (type == "gaussian")
+    {
+        return dV*Foam::exp(-0.5*sqr((tau - 4*w)/w));
+    }
+
+    // multisine with Schroeder phases, ramped up over the width
+    const scalarList f(perturbation_.lookup("frequencies"));
+    const label N = f.size();
+    const scalar pi = mathematicalConstant::pi;
+
+    scalar v = 0;
+    forAll(f, k)
+    {
+        const scalar phase = -pi*k*(k + 1)/N;
+        v += Foam::sin(2*pi*f[k]*tau + phase);
+    }
+
+    const scalar ramp = (w > 0) ? 1 - Foam::exp(-tau/w) : 1;
+
+    return dV*ramp*v;
+}
+
+
+void Foam::externalCircuitPotential::writeLog
+(
+    const scalar t,
+    const scalar V,
+    const scalar Ic
+) const
+{
+    if (!log_ || !Pstream::master())
+    {
+        return;
+    }
+
+    const Time& runTime = db().time();
+    const fileName dir =
+        (
+            runTime.processorCase()
+          ? runTime.path()/".."
+          : runTime.path()
+        )/"postProcessing";
+
+    if (!isDir(dir))
+    {
+        mkDir(dir);
+    }
+
+    const fileName file = dir/("externalCircuit_" + patch().name() + ".dat");
+    const bool header = !isFile(file);
+
+    std::ofstream os(file.c_str(), std::ios::app);
+    os << std::setprecision(14);
+
+    if (header)
+    {
+        os << "# t Vs V I Ic QC" << std::endl;
+    }
+
+    os  << t << ' ' << sourceVoltage(t) << ' ' << V << ' ' << I_ << ' '
+        << Ic << ' ' << QC_ << '\n';
 }
 
 
@@ -293,8 +436,11 @@ void Foam::externalCircuitPotential::updateCoeffs()
         if (QeSet_ && timeIndex_ >= 0)
         {
             const scalar dt0 = runTime.deltaT0Value();
-            I_ = (Qstar - Qe_)/dt0 + conductionCurrent();
+            const scalar Ic0 = conductionCurrent();
+            I_ = (Qstar - Qe_)/dt0 + Ic0;
             QC_ += I_*dt0;
+
+            writeLog(t - dt0, Vstar, Ic0);
         }
 
         Qe_ = Qstar;
@@ -337,6 +483,15 @@ void Foam::externalCircuitPotential::write(Ostream& os) const
     {
         os.writeKeyword("gapCapacitance")
             << gapCapacitance_ << token::END_STATEMENT << nl;
+    }
+    if (!perturbation_.empty())
+    {
+        os << indent << "perturbation";
+        perturbation_.write(os, true);
+    }
+    if (log_)
+    {
+        os.writeKeyword("log") << Switch(log_) << token::END_STATEMENT << nl;
     }
     os.writeKeyword("QC") << QC_ << token::END_STATEMENT << nl;
     os.writeKeyword("Qe") << Qe_ << token::END_STATEMENT << nl;
