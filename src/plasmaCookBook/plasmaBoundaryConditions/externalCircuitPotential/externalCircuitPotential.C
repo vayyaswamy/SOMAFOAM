@@ -19,6 +19,8 @@ look for license file include with distribution.
 
 #include <fstream>
 #include <iomanip>
+#include <cmath>
+#include <sstream>
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -32,6 +34,7 @@ Foam::externalCircuitPotential::externalCircuitPotential
     amplitude_(p.size(), 0),
     modelName_("directCurrent"),
     frequency_(0.0),
+    harmonics_(0),
     bias_(0.0),
     R_(0.0),
     C_(1e20),
@@ -44,7 +47,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
     QeSet_(false),
     lastPhiP_(GREAT),
     perturbation_(),
-    log_(false)
+    log_(false),
+    L_(0),
+    Cm_(0),
+    Cp_(0),
+    vm_(0),
+    Vn_(0),
+    IL_(0),
+    pulse_()
 {}
 
 
@@ -59,6 +69,7 @@ Foam::externalCircuitPotential::externalCircuitPotential
     amplitude_("amplitude", dict, p.size()),
     modelName_(dict.lookupOrDefault<word>("model", "directCurrent")),
     frequency_(dict.lookupOrDefault<scalar>("frequency", 0.0)),
+    harmonics_(dict.lookupOrDefault<List<vector> >("harmonics", List<vector>(0))),
     bias_(dict.lookupOrDefault<scalar>("bias", 0.0)),
     R_(dict.lookupOrDefault<scalar>("R", 0.0)),
     C_(dict.lookupOrDefault<scalar>("C", 1e20)),
@@ -76,7 +87,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
       ? dict.subDict("perturbation")
       : dictionary()
     ),
-    log_(dict.lookupOrDefault<Switch>("log", false))
+    log_(dict.lookupOrDefault<Switch>("log", false)),
+    L_(dict.lookupOrDefault<scalar>("L", 0)),
+    Cm_(dict.lookupOrDefault<scalar>("Cm", 0)),
+    Cp_(dict.lookupOrDefault<scalar>("Cp", 0)),
+    vm_(dict.lookupOrDefault<scalar>("vm", 0)),
+    Vn_(dict.lookupOrDefault<scalar>("Vn", 0)),
+    IL_(dict.lookupOrDefault<scalar>("IL", I_)),
+    pulse_(dict.found("pulse") ? dict.subDict("pulse") : dictionary())
 {
     if
     (
@@ -122,6 +140,40 @@ Foam::externalCircuitPotential::externalCircuitPotential
         }
     }
 
+    if (L_ < 0 || Cm_ < 0 || Cp_ < 0)
+    {
+        FatalIOErrorIn("externalCircuitPotential", dict)
+            << "Need L, Cm and Cp >= 0" << exit(FatalIOError);
+    }
+    if (Cp_ > 0 && !dict.found("Vn") && dict.found("value"))
+    {
+        Vn_ = gAverage(scalarField("value", dict, p.size()));
+    }
+    if (Cm_ > 0 && R_ <= 0)
+    {
+        FatalIOErrorIn("externalCircuitPotential", dict)
+            << "A shunt capacitor Cm needs a source resistance R > 0"
+            << exit(FatalIOError);
+    }
+    if (modelName_ == "cosFrequencyModulated" && (L_ > 0 || Cm_ > 0 || Cp_ > 0))
+    {
+        FatalIOErrorIn("externalCircuitPotential", dict)
+            << "A matching network needs a circuit model (directCurrent or "
+            << "sinFrequencyModulated)" << exit(FatalIOError);
+    }
+    if (!pulse_.empty())
+    {
+        const scalar fp = readScalar(pulse_.lookup("frequency"));
+        const scalar D = readScalar(pulse_.lookup("duty"));
+        const scalar tr = pulse_.lookupOrDefault<scalar>("rise", 0);
+        const scalar tf = pulse_.lookupOrDefault<scalar>("fall", 0);
+        if (fp <= 0 || D <= 0 || D > 1 || tr < 0 || tf < 0 || tr > D/fp)
+        {
+            FatalIOErrorIn("externalCircuitPotential", dict)
+                << "pulse needs frequency > 0, 0 < duty <= 1, rise and fall "
+                << ">= 0 and rise <= duty/frequency" << exit(FatalIOError);
+        }
+    }
     if (dict.found("value"))
     {
         fvPatchField<scalar>::operator=(scalarField("value", dict, p.size()));
@@ -145,6 +197,7 @@ Foam::externalCircuitPotential::externalCircuitPotential
     amplitude_(ptf.amplitude_, mapper),
     modelName_(ptf.modelName_),
     frequency_(ptf.frequency_),
+    harmonics_(ptf.harmonics_),
     bias_(ptf.bias_),
     R_(ptf.R_),
     C_(ptf.C_),
@@ -157,7 +210,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
     QeSet_(ptf.QeSet_),
     lastPhiP_(ptf.lastPhiP_),
     perturbation_(ptf.perturbation_),
-    log_(ptf.log_)
+    log_(ptf.log_),
+    L_(ptf.L_),
+    Cm_(ptf.Cm_),
+    Cp_(ptf.Cp_),
+    vm_(ptf.vm_),
+    Vn_(ptf.Vn_),
+    IL_(ptf.IL_),
+    pulse_(ptf.pulse_)
 {}
 
 
@@ -170,6 +230,7 @@ Foam::externalCircuitPotential::externalCircuitPotential
     amplitude_(ptf.amplitude_),
     modelName_(ptf.modelName_),
     frequency_(ptf.frequency_),
+    harmonics_(ptf.harmonics_),
     bias_(ptf.bias_),
     R_(ptf.R_),
     C_(ptf.C_),
@@ -182,7 +243,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
     QeSet_(ptf.QeSet_),
     lastPhiP_(ptf.lastPhiP_),
     perturbation_(ptf.perturbation_),
-    log_(ptf.log_)
+    log_(ptf.log_),
+    L_(ptf.L_),
+    Cm_(ptf.Cm_),
+    Cp_(ptf.Cp_),
+    vm_(ptf.vm_),
+    Vn_(ptf.Vn_),
+    IL_(ptf.IL_),
+    pulse_(ptf.pulse_)
 {}
 
 
@@ -196,6 +264,7 @@ Foam::externalCircuitPotential::externalCircuitPotential
     amplitude_(ptf.amplitude_),
     modelName_(ptf.modelName_),
     frequency_(ptf.frequency_),
+    harmonics_(ptf.harmonics_),
     bias_(ptf.bias_),
     R_(ptf.R_),
     C_(ptf.C_),
@@ -208,7 +277,14 @@ Foam::externalCircuitPotential::externalCircuitPotential
     QeSet_(ptf.QeSet_),
     lastPhiP_(ptf.lastPhiP_),
     perturbation_(ptf.perturbation_),
-    log_(ptf.log_)
+    log_(ptf.log_),
+    L_(ptf.L_),
+    Cm_(ptf.Cm_),
+    Cp_(ptf.Cp_),
+    vm_(ptf.vm_),
+    Vn_(ptf.Vn_),
+    IL_(ptf.IL_),
+    pulse_(ptf.pulse_)
 {}
 
 
@@ -290,13 +366,27 @@ Foam::scalar Foam::externalCircuitPotential::sourceVoltage
         const scalar ramp =
             (rampTime_ > 0) ? 1 - Foam::exp(-t/rampTime_) : 1;
 
-        return a*ramp + bias_ + perturbationVoltage(t);
+        return a*ramp*pulseEnvelope(t) + bias_ + perturbationVoltage(t);
     }
     else if (modelName_ == "sinFrequencyModulated")
     {
-        return
-            a*Foam::sin(2*mathematicalConstant::pi*frequency_*t) + bias_
-          + perturbationVoltage(t);
+        const scalar twoPi = 2*mathematicalConstant::pi;
+        scalar g = 0;
+
+        if (harmonics_.empty())
+        {
+            g = Foam::sin(twoPi*frequency_*t);
+        }
+        else
+        {
+            forAll(harmonics_, i)
+            {
+                const vector& h = harmonics_[i];
+                g += h.y()*Foam::sin(twoPi*h.x()*frequency_*t + h.z()*twoPi/360.0);
+            }
+        }
+
+        return a*pulseEnvelope(t)*g + bias_ + perturbationVoltage(t);
     }
 
     return a*Foam::cos(2*mathematicalConstant::pi*frequency_*t) + bias_;
@@ -352,6 +442,74 @@ Foam::scalar Foam::externalCircuitPotential::perturbationVoltage
 }
 
 
+Foam::scalar Foam::externalCircuitPotential::pulseEnvelope
+(
+    const scalar t
+) const
+{
+    if (pulse_.empty())
+    {
+        return 1;
+    }
+
+    const scalar start = pulse_.lookupOrDefault<scalar>("start", 0);
+
+    if (t < start)
+    {
+        return 1;
+    }
+
+    const scalar Tp = 1/readScalar(pulse_.lookup("frequency"));
+    const scalar Ton = readScalar(pulse_.lookup("duty"))*Tp;
+    const scalar tr = pulse_.lookupOrDefault<scalar>("rise", 0);
+    const scalar tf = pulse_.lookupOrDefault<scalar>("fall", 0);
+    const scalar off = pulse_.lookupOrDefault<scalar>("offLevel", 0);
+
+    const scalar tau = std::fmod(t - start, Tp);
+
+    scalar m = 0;
+    if (tau < tr)
+    {
+        m = tau/tr;
+    }
+    else if (tau < Ton)
+    {
+        m = 1;
+    }
+    else if (tau < Ton + tf)
+    {
+        m = 1 - (tau - Ton)/tf;
+    }
+
+    return off + (1 - off)*m;
+}
+
+
+void Foam::externalCircuitPotential::networkCoeffs
+(
+    const scalar t,
+    const scalar dt,
+    scalar& a,
+    scalar& b
+) const
+{
+    // Source side: i_s = (Vs - v_m)/R, Cm (v_m - v_m^n)/dt = i_s - I
+    const scalar Vs = sourceVoltage(t);
+
+    if (Cm_ > 0)
+    {
+        const scalar k = Cm_/dt + 1/R_;
+        a = (Cm_*vm_/dt + Vs/R_)/k;
+        b = 1/k;
+    }
+    else
+    {
+        a = Vs;
+        b = R_;
+    }
+}
+
+
 void Foam::externalCircuitPotential::writeLog
 (
     const scalar t,
@@ -359,7 +517,39 @@ void Foam::externalCircuitPotential::writeLog
     const scalar Ic
 ) const
 {
-    if (!log_ || !Pstream::master())
+    if (!log_)
+    {
+        return;
+    }
+
+    // Collective reductions first, on every processor
+    const scalar Vs = sourceVoltage(t);
+    const scalar a = gAverage(amplitude_);
+
+    if (!Pstream::master())
+    {
+        return;
+    }
+
+    // Lines are collected in memory and appended to the file in blocks (at
+    // the writes of the field, when the buffer is large and at the end), so
+    // that a network file system is not opened at every time step
+    std::ostringstream line;
+    line << std::setprecision(14)
+        << t << ' ' << Vs << ' ' << V << ' ' << I_ << ' ' << Ic << ' '
+        << QC_ << ' ' << vm_ << ' ' << a << '\n';
+    logBuffer_ += line.str();
+
+    if (logBuffer_.size() > 4*1024*1024)
+    {
+        flushLog();
+    }
+}
+
+
+void Foam::externalCircuitPotential::flushLog() const
+{
+    if (logBuffer_.empty() || !Pstream::master())
     {
         return;
     }
@@ -381,15 +571,20 @@ void Foam::externalCircuitPotential::writeLog
     const bool header = !isFile(file);
 
     std::ofstream os(file.c_str(), std::ios::app);
-    os << std::setprecision(14);
 
     if (header)
     {
-        os << "# t Vs V I Ic QC" << std::endl;
+        os << "# t Vs V I Ic QC vm a" << '\n';
     }
 
-    os  << t << ' ' << sourceVoltage(t) << ' ' << V << ' ' << I_ << ' '
-        << Ic << ' ' << QC_ << '\n';
+    os << logBuffer_;
+    logBuffer_.clear();
+}
+
+
+Foam::externalCircuitPotential::~externalCircuitPotential()
+{
+    flushLog();
 }
 
 
@@ -438,7 +633,14 @@ void Foam::externalCircuitPotential::updateCoeffs()
             const scalar dt0 = runTime.deltaT0Value();
             const scalar Ic0 = conductionCurrent();
             I_ = (Qstar - Qe_)/dt0 + Ic0;
-            QC_ += I_*dt0;
+
+            // State of the network at the end of the closed step
+            IL_ = I_ + Cp_*(Vstar - Vn_)/dt0;
+            Vn_ = Vstar;
+            QC_ += IL_*dt0;
+            scalar a0, b0;
+            networkCoeffs(t - dt0, dt0, a0, b0);
+            vm_ = a0 - b0*IL_;
 
             writeLog(t - dt0, Vstar, Ic0);
         }
@@ -450,15 +652,23 @@ void Foam::externalCircuitPotential::updateCoeffs()
 
     const scalar dt = runTime.deltaTValue();
     const scalar Cg = gapCapacitance();
-    const scalar Reff = R_ + dt/C_;
     const scalar Ic = conductionCurrent();
+
+    // Backward Euler step of the network: series current
+    // I_L = I + Cp (V - V^n)/dt, v_m = a - b I_L, and
+    // L (I_L - I_L^n)/dt = v_m - (QC^n + I_L dt)/C - V
+    scalar a, b;
+    networkCoeffs(t, dt, a, b);
+
+    const scalar Zeff = L_/dt + b + dt/C_;
+    const scalar gamma = L_*IL_/dt + a - QC_/C_;
 
     const scalar V =
         (
-            sourceVoltage(t) - QC_/C_
-          - Reff*((Qstar - Cg*Vstar - Qe_)/dt + Ic)
+            gamma
+          - Zeff*((Qstar - Cg*Vstar - Qe_)/dt + Ic - Cp_*Vn_/dt)
         )
-       /(1 + Reff*Cg/dt);
+       /(1 + Zeff*(Cg + Cp_)/dt);
 
     // Current of this iterate, for output
     I_ = (Qstar + Cg*(V - Vstar) - Qe_)/dt + Ic;
@@ -471,10 +681,16 @@ void Foam::externalCircuitPotential::updateCoeffs()
 
 void Foam::externalCircuitPotential::write(Ostream& os) const
 {
+    flushLog();
+
     fvPatchScalarField::write(os);
     os.writeKeyword("model") << modelName_ << token::END_STATEMENT << nl;
     amplitude_.writeEntry("amplitude", os);
     os.writeKeyword("frequency") << frequency_ << token::END_STATEMENT << nl;
+    if (harmonics_.size())
+    {
+        os.writeKeyword("harmonics") << harmonics_ << token::END_STATEMENT << nl;
+    }
     os.writeKeyword("bias") << bias_ << token::END_STATEMENT << nl;
     os.writeKeyword("R") << R_ << token::END_STATEMENT << nl;
     os.writeKeyword("C") << C_ << token::END_STATEMENT << nl;
@@ -492,6 +708,20 @@ void Foam::externalCircuitPotential::write(Ostream& os) const
     if (log_)
     {
         os.writeKeyword("log") << Switch(log_) << token::END_STATEMENT << nl;
+    }
+    if (L_ > 0 || Cm_ > 0 || Cp_ > 0)
+    {
+        os.writeKeyword("L") << L_ << token::END_STATEMENT << nl;
+        os.writeKeyword("Cm") << Cm_ << token::END_STATEMENT << nl;
+        os.writeKeyword("Cp") << Cp_ << token::END_STATEMENT << nl;
+        os.writeKeyword("vm") << vm_ << token::END_STATEMENT << nl;
+        os.writeKeyword("IL") << IL_ << token::END_STATEMENT << nl;
+        os.writeKeyword("Vn") << Vn_ << token::END_STATEMENT << nl;
+    }
+    if (!pulse_.empty())
+    {
+        os << indent << "pulse";
+        pulse_.write(os, true);
     }
     os.writeKeyword("QC") << QC_ << token::END_STATEMENT << nl;
     os.writeKeyword("Qe") << Qe_ << token::END_STATEMENT << nl;

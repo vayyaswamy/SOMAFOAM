@@ -41,9 +41,47 @@ Description
         }
 
     With "log true;" the master processor appends one line per time step,
-    t Vs V I Ic QC (source and electrode potential, total and conduction
-    current, charge of the series capacitor), to
+    t Vs V I Ic QC vm a (source and electrode potential, total and
+    conduction current, charge of the series capacitor, voltage of the shunt
+    capacitor of the matching network, amplitude of the source), to
     postProcessing/externalCircuit_<patch>.dat of the case.
+
+    Matching network. With L, Cm or Cp > 0 the source with its resistance R
+    feeds a network of a shunt capacitor Cm across the source terminals, the
+    series inductor L and the series capacitor C, and a shunt capacitor Cp
+    across the electrode,
+
+        Vs -- R --+-- L -- C --+-- electrode
+                  |            |
+                  Cm           Cp
+                  |            |
+                 gnd          gnd
+
+    Cm with L and C is the L network for a discharge with Re Z below R, and
+    L and C with Cp the one for Re Z above R; Cp alone models the stray
+    capacitance of the electrode. The current I of the log is the current
+    into the discharge, without the current of Cp.
+
+    so that the generator sees the transformed impedance of the discharge
+    and the reflected power can be computed from the log as
+    i_s = (Vs - vm)/R. With L = Cm = 0 the circuit is the series R and C.
+
+    Pulsing. The amplitude of the directCurrent and sinFrequencyModulated
+    sources is multiplied by a trapezoidal envelope with the optional
+    subdictionary
+
+        pulse
+        {
+            frequency   1e4;    // [Hz], pulse repetition frequency
+            duty        0.5;    // on fraction of the pulse period
+            rise        1e-7;   // [s], rise time of the envelope
+            fall        1e-7;   // [s], fall time of the envelope
+            offLevel    0;      // envelope during the off phase
+            start       0;      // [s], continuous source before this time
+        }
+
+    For a discharge driven at a set mean power, with power-controlled
+    pulsing, use rfPowerElectrode.
 
     The current is the change of the charge Q on the electrode plus the
     conduction current Ic of the charged species from the electrode into the
@@ -102,6 +140,7 @@ SourceFiles
 #define externalCircuitPotential_H
 
 #include "fixedValueFvPatchFields.H"
+#include <string>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -117,6 +156,12 @@ class externalCircuitPotential
         scalarField amplitude_;
         word modelName_;
         scalar frequency_;
+
+        //- Optional waveform of sinFrequencyModulated as harmonics of frequency,
+        //  (n a phi) with phi in degrees: g(t) = sum a sin(2 pi n f t + phi),
+        //  the convention of rfPowerElectrode; empty: g = sin(2 pi f t)
+        List<vector> harmonics_;
+
         scalar bias_;
         scalar R_;
         scalar C_;
@@ -155,6 +200,32 @@ class externalCircuitPotential
         //- Write the circuit state of every time step
         bool log_;
 
+        //- Lines of the log not yet written to the file (not copied with
+        //  the patch field)
+        mutable std::string logBuffer_;
+
+        //- Series inductance of the matching network [H] (0: none)
+        scalar L_;
+
+        //- Shunt capacitance at the source side of the network [F] (0: none)
+        scalar Cm_;
+
+        //- Shunt capacitance across the electrode, load side of the network
+        //  or stray capacitance of the electrode [F] (0: none)
+        scalar Cp_;
+
+        //- Voltage of the shunt capacitor at the start of the step [V]
+        scalar vm_;
+
+        //- Electrode potential at the start of the step [V]
+        scalar Vn_;
+
+        //- Current through the series branch at the start of the step [A]
+        scalar IL_;
+
+        //- Pulse modulation of the source (empty: continuous)
+        dictionary pulse_;
+
 
     // Private member functions
 
@@ -173,8 +244,24 @@ class externalCircuitPotential
         //- Perturbation of the source voltage at time t
         scalar perturbationVoltage(const scalar t) const;
 
+        //- Pulse envelope of the source at time t, between 0 and 1
+        scalar pulseEnvelope(const scalar t) const;
+
+        //- Coefficients of the source side of the network, v_m = a - b I,
+        //  for a backward Euler step dt ending at time t
+        void networkCoeffs
+        (
+            const scalar t,
+            const scalar dt,
+            scalar& a,
+            scalar& b
+        ) const;
+
         //- Append the state of the last completed step to the log
         void writeLog(const scalar t, const scalar V, const scalar Ic) const;
+
+        //- Append the buffered lines of the log to its file
+        void flushLog() const;
 
 
 public:
@@ -232,6 +319,10 @@ public:
                 new externalCircuitPotential(*this, iF)
             );
         }
+
+
+    //- Destructor: writes the buffered log lines
+    virtual ~externalCircuitPotential();
 
 
     // Member functions
