@@ -84,6 +84,11 @@ Description
         updateCycles    5;          // periods per amplitude update
         relaxation      0.3;
         maxChange       0.1;
+        // powerSource  volume;     // default electrode: V I of the electrode;
+                                    // volume: conduction current times field
+                                    // summed over the gas (no reactive part),
+                                    // also for electrodes on a dielectric
+        // derivativeGain 0.15;     // default 0; damps log(power)
         blockingCapacitor ideal;
         capacitance     1e-12;      // [F]
         bias            0;          // initial (or fixed) bias [V]
@@ -161,6 +166,16 @@ class rfPowerElectrode
 
             //- Electrode area that the power refers to; patch area if <= 0
             scalar area_;
+
+            //- Measured power: electrode (V I) or volume (power dissipated
+            //  in the gas, from somaFoam)
+            word powerSource_;
+
+            //- Damping: exponent of (previous power)/(power) per update
+            scalar derivativeGain_;
+
+            //- Mean power at the previous amplitude update (<= 0: none)
+            scalar previousPower_;
 
         // State
 

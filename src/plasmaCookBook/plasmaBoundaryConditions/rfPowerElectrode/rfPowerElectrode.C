@@ -14,6 +14,7 @@ look for license file include with distribution.
 #include "foamTime.H"
 #include "volFields.H"
 #include "surfaceFields.H"
+#include "IOdictionary.H"
 #include "Switch.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -40,6 +41,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     blockingCapacitor_("ideal"),
     capacitance_(1e-12),
     area_(-1),
+    powerSource_("electrode"),
+    derivativeGain_(0),
+    previousPower_(-1),
     amplitude_(0),
     bias_(0),
     charge_(0),
@@ -87,6 +91,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     blockingCapacitor_(dict.lookupOrDefault<word>("blockingCapacitor", "ideal")),
     capacitance_(dict.lookupOrDefault<scalar>("capacitance", 1e-12)),
     area_(dict.lookupOrDefault<scalar>("area", -1)),
+    powerSource_(dict.lookupOrDefault<word>("powerSource", "electrode")),
+    derivativeGain_(dict.lookupOrDefault<scalar>("derivativeGain", 0)),
+    previousPower_(dict.lookupOrDefault<scalar>("previousPower", -1)),
     amplitude_(readScalar(dict.lookup("amplitude"))),
     bias_(dict.lookupOrDefault<scalar>("bias", 0)),
     charge_(dict.lookupOrDefault<scalar>("charge", 0)),
@@ -232,6 +239,22 @@ Foam::rfPowerElectrode::rfPowerElectrode
 
     if
     (
+        (powerSource_ != "electrode" && powerSource_ != "volume")
+     || (powerSource_ == "volume" && blockingCapacitor_ != "none")
+     || derivativeGain_ < 0
+    )
+    {
+        FatalIOErrorIn
+        (
+            "rfPowerElectrode::rfPowerElectrode(...)",
+            dict
+        )   << "powerSource must be electrode or volume (volume needs"
+            << " blockingCapacitor none) and derivativeGain >= 0"
+            << exit(FatalIOError);
+    }
+
+    if
+    (
         blockingCapacitor_ != "ideal"
      && blockingCapacitor_ != "physical"
      && blockingCapacitor_ != "none"
@@ -300,6 +323,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     blockingCapacitor_(ptf.blockingCapacitor_),
     capacitance_(ptf.capacitance_),
     area_(ptf.area_),
+    powerSource_(ptf.powerSource_),
+    derivativeGain_(ptf.derivativeGain_),
+    previousPower_(ptf.previousPower_),
     amplitude_(ptf.amplitude_),
     bias_(ptf.bias_),
     charge_(ptf.charge_),
@@ -342,6 +368,9 @@ Foam::rfPowerElectrode::rfPowerElectrode(const rfPowerElectrode& ptf)
     blockingCapacitor_(ptf.blockingCapacitor_),
     capacitance_(ptf.capacitance_),
     area_(ptf.area_),
+    powerSource_(ptf.powerSource_),
+    derivativeGain_(ptf.derivativeGain_),
+    previousPower_(ptf.previousPower_),
     amplitude_(ptf.amplitude_),
     bias_(ptf.bias_),
     charge_(ptf.charge_),
@@ -388,6 +417,9 @@ Foam::rfPowerElectrode::rfPowerElectrode
     blockingCapacitor_(ptf.blockingCapacitor_),
     capacitance_(ptf.capacitance_),
     area_(ptf.area_),
+    powerSource_(ptf.powerSource_),
+    derivativeGain_(ptf.derivativeGain_),
+    previousPower_(ptf.previousPower_),
     amplitude_(ptf.amplitude_),
     bias_(ptf.bias_),
     charge_(ptf.charge_),
@@ -438,10 +470,7 @@ void Foam::rfPowerElectrode::advance()
         return;
     }
 
-    const volVectorField& Jtot =
-        db().objectRegistry::lookupObject<volVectorField>("Jtot");
-
-    const vectorField& Sf = patch().Sf();
+    const bool volumePower = powerSource_ == "volume";
 
     scalar scale = 1;
 
@@ -451,12 +480,36 @@ void Foam::rfPowerElectrode::advance()
     }
 
     // Total current from the electrode into the plasma
-    const scalar current =
-        -scale*gSum(Jtot.boundaryField()[patch().index()] & Sf);
+    scalar current = 0;
+
+    if (!volumePower)
+    {
+        const volVectorField& Jtot =
+            db().objectRegistry::lookupObject<volVectorField>("Jtot");
+
+        current =
+            -scale*gSum(Jtot.boundaryField()[patch().index()] & patch().Sf());
+    }
 
     cycleTime_ += dtLast;
     cycleCharge_ += current*dtLast;
-    cycleEnergy_ += lastVoltage_*current*dtLast;
+    if (volumePower)
+    {
+        // Set by somaFoam at the end of each accepted step
+        cycleEnergy_ +=
+            scale*dtLast
+           *readScalar
+            (
+                runTime.lookupObject<IOdictionary>("plasmaPower").lookup
+                (
+                    "power"
+                )
+            );
+    }
+    else
+    {
+        cycleEnergy_ += lastVoltage_*current*dtLast;
+    }
 
     if (blockingCapacitor_ == "physical")
     {
@@ -559,12 +612,37 @@ void Foam::rfPowerElectrode::advance()
 
         if (updatePeriods_ >= updateCycles_)
         {
-            amplitude_ *=
-                correction
-                (
-                    updateTarget_/updateTime_,
-                    updateEnergy_/updateTime_
-                );
+            if (derivativeGain_ <= 0)
+            {
+                amplitude_ *=
+                    correction
+                    (
+                        updateTarget_/updateTime_,
+                        updateEnergy_/updateTime_
+                    );
+            }
+
+            if (derivativeGain_ > 0)
+            {
+                const scalar P = updateEnergy_/updateTime_;
+
+                if (P > 0 && previousPower_ > 0)
+                {
+                    scalar f =
+                        pow(previousPower_/P, derivativeGain_)
+                       *pow
+                        (
+                            updateTarget_/updateTime_/P,
+                            0.5*relaxation_
+                        );
+
+                    f = max(min(f, 1 + maxChange_), 1/(1 + maxChange_));
+
+                    amplitude_ *= f;
+                }
+
+                previousPower_ = P;
+            }
 
             updatePeriods_ = 0;
             updateTime_ = 0;
@@ -785,6 +863,20 @@ void Foam::rfPowerElectrode::write(Ostream& os) const
     if (area_ > 0)
     {
         os.writeKeyword("area") << area_ << token::END_STATEMENT << nl;
+    }
+
+    if (powerSource_ != "electrode")
+    {
+        os.writeKeyword("powerSource")
+            << powerSource_ << token::END_STATEMENT << nl;
+    }
+
+    if (derivativeGain_ > 0)
+    {
+        os.writeKeyword("derivativeGain")
+            << derivativeGain_ << token::END_STATEMENT << nl;
+        os.writeKeyword("previousPower")
+            << previousPower_ << token::END_STATEMENT << nl;
     }
 
     // State, for restarts

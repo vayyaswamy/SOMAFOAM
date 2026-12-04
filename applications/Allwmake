@@ -5,6 +5,7 @@ set -x
 
 wmake plasmaMultiRegionFoam
 wmake somaFoam
+wmake dbdFoam
 wmake verification/mmsPlasma2D
 wmake verification/icpFieldTest
 wmake all mesh

@@ -34,6 +34,7 @@ Foam::zeroD<ThermoType>::zeroD
     volume_(0),
 
     maxReducedField_(3000),
+    drivePeriod_(0),
 
     powerField_(mesh_.nCells(), 0.0),
 
@@ -129,6 +130,8 @@ Foam::zeroD<ThermoType>::zeroD
                 driveDict.lookupOrDefault<scalar>("maxReducedField", 3000);
         }
 
+        drivePeriod_ = driveDict.lookupOrDefault<scalar>("period", 0);
+
         if (driveDict.found("table"))
         {
             driveTable_ =
@@ -164,21 +167,44 @@ Foam::scalar Foam::zeroD<ThermoType>::driveValue(const scalar t) const
 {
     const List<Tuple2<scalar, scalar> >& tab = driveTable_;
 
-    if (t <= tab[0].first())
+    // A periodic table (period > 0) repeats: the time within the period
+    scalar tt = t;
+
+    if (drivePeriod_ > 0)
+    {
+        tt = t - drivePeriod_*::floor(t/drivePeriod_);
+    }
+
+    if (tt <= tab[0].first())
     {
         return tab[0].second();
     }
 
-    for (label k = 1; k < tab.size(); k++)
+    if (tt < tab[tab.size()-1].first())
     {
-        if (t <= tab[k].first())
-        {
-            const scalar w =
-                (t - tab[k-1].first())
-               /max(tab[k].first() - tab[k-1].first(), VSMALL);
+        // Binary search for the interval tab[k-1] < tt <= tab[k]
+        label lo = 0;
+        label hi = tab.size() - 1;
 
-            return (1 - w)*tab[k-1].second() + w*tab[k].second();
+        while (hi - lo > 1)
+        {
+            const label mid = (lo + hi)/2;
+
+            if (tt <= tab[mid].first())
+            {
+                hi = mid;
+            }
+            else
+            {
+                lo = mid;
+            }
         }
+
+        const scalar w =
+            (tt - tab[lo].first())
+           /max(tab[hi].first() - tab[lo].first(), VSMALL);
+
+        return (1 - w)*tab[lo].second() + w*tab[hi].second();
     }
 
     return tab[tab.size()-1].second();
@@ -558,7 +584,14 @@ Foam::scalar Foam::zeroD<ThermoType>::coupledTe
         const scalar EV_K =
             plasmaConstants::eCharge.value()/plasmaConstants::boltzC.value();
 
-        Te = max(y[nSp], 0.0)/(1.5*max(y[eIndex_], VSMALL))*EV_K;
+        // With (almost) no electrons the energy per electron is undefined:
+        // Te at its lower limit
+        if (y[eIndex_] < 1.0)
+        {
+            return TeMin_;
+        }
+
+        Te = max(y[nSp], 0.0)/(1.5*y[eIndex_])*EV_K;
     }
 
     return min(max(Te, TeMin_), TeMax_);

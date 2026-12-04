@@ -131,6 +131,9 @@ protected:
         //- Largest reduced field [Td] of the power drive
         scalar maxReducedField_;
 
+        //- Period of the drive table [s]: the table repeats (0: no repeat)
+        scalar drivePeriod_;
+
         //- Field of the power drive [V/m], set by setDrivenField
         mutable scalarField powerField_;
 

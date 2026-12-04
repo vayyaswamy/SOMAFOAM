@@ -38,6 +38,8 @@ Description
 #include "stepSnapshot.H"
 #include "convergenceStop.H"
 #include "solverTimers.H"
+#include "photoionization.H"
+#define SOMAFOAM_PHOTOIONIZATION    // plasmaEqn.H corrects photo
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -52,6 +54,9 @@ int main(int argc, char *argv[])
 
     #include "createFields.H"
     #include "createInductiveFields.H"
+
+    // Photoionization (constant/photoionizationProperties, optional)
+    photoionization photo(mesh);
 
     // Wall-clock time of the parts of a step (solverTimers.H)
     const Switch timingReport
@@ -101,6 +106,7 @@ int main(int argc, char *argv[])
         #include "createDielectricMesh.H"
         #include "createDielectricFields.H"
         #include "createTotalCurrentFields.H"
+        #include "createPlasmaPower.H"
         #include "createModeDiagnostics.H"
 
         // Set when the plasma mesh changes (1D refinement)
@@ -204,6 +210,8 @@ int main(int argc, char *argv[])
                     << returnReduce(mesh.nCells(), sumOp<label>())
                     << " cells" << endl;
             }
+
+            photo.correct(mspm(), thermo.Te(), thermo.p());
 
             // Outer iterations. With chargedSpeciesTolerance in PIMPLE they
             // continue until the charged species stop changing: the largest
@@ -546,6 +554,8 @@ int main(int argc, char *argv[])
 
                 #include "postStepTotalCurrent.H"
 
+                #include "postStepPlasmaPower.H"
+
                 #include "postStepModeDiagnostics.H"
 
                 #include "flowStep.H"
@@ -588,14 +598,14 @@ int main(int argc, char *argv[])
 
                     scalar maxIc = gMax(mag(Ic.internalField()));
 
+                    // Local maxima, then one reduction: the number of patches
+                    // (processor patches) differs between the ranks
                     forAll(Ic.boundaryField(), patchi)
                     {
-                        maxIc = max
-                        (
-                            maxIc,
-                            gMax(mag(Ic.boundaryField()[patchi]))
-                        );
+                        const scalarField magIc(mag(Ic.boundaryField()[patchi]));
+                        if (magIc.size()) { maxIc = max(maxIc, max(magIc)); }
                     }
+                    reduce(maxIc, maxOp<scalar>());
 
                     if (maxIc > dischargeCurrent)
                     {
@@ -801,8 +811,10 @@ int main(int argc, char *argv[])
 
                 forAll(Ic.boundaryField(), patchi)
                 {
-                    maxIc = max(maxIc, gMax(mag(Ic.boundaryField()[patchi])));
+                    const scalarField magIc(mag(Ic.boundaryField()[patchi]));
+                    if (magIc.size()) { maxIc = max(maxIc, max(magIc)); }
                 }
+                reduce(maxIc, maxOp<scalar>());
 
                 if (maxIc > dischargeCurrent)
                 {
