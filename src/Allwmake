@@ -47,4 +47,5 @@ wmake libso errorEstimation
 wmake libso equationReader
 
 plasmaCookBook/Allwmake
+wmake libso dbdPIElectrode
 # ----------------------------------------------------------------- end-of-file

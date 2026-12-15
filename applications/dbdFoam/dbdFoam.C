@@ -13,6 +13,7 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "Tuple2.H"
 #include "coupledFvMatrices.H"
 #include "regionCouplePolyPatch.H"
 #include "multivariateScheme.H"
@@ -113,8 +114,11 @@ int main(int argc, char *argv[])
         #include "createCycleJump.H"
         #include "createSlowJump.H"
         #include "createResidence.H"
+        #include "createHenryExchange.H"
         #include "createGasHeating.H"
         #include "createRateTally.H"
+        #include "createReplay.H"
+        #include "createStepWindows.H"
         #include "createModeDiagnostics.H"
 
         // Set when the plasma mesh changes (1D refinement)
@@ -568,6 +572,9 @@ int main(int argc, char *argv[])
         #include "rateTally.H"
                 #include "slowJump.H"
                 #include "residence.H"
+                #include "henryExchange.H"
+                #include "replay.H"
+                #include "stepWindows.H"
 
                 #include "postStepModeDiagnostics.H"
 
@@ -628,6 +635,8 @@ int main(int argc, char *argv[])
 
                 deltaTNew = max(deltaTNew,deltaTMin);
 
+                #include "replayDeltaT.H"
+                #include "henryDeltaT.H"
                 runTime.setDeltaT(deltaTNew);
 
 
@@ -697,8 +706,10 @@ int main(int argc, char *argv[])
         #include "createStepControls.H"
         #include "createSlowJump.H"
         #include "createResidence.H"
+        #include "createHenryExchange.H"
         #include "createGasHeating.H"
         #include "createRateTally.H"
+        #include "createReplay.H"
         #include "createStepWindows.H"
 
         solverTimers::start = solverTimers::now();
@@ -797,6 +808,8 @@ int main(int argc, char *argv[])
             #include "rateTally.H"
             #include "slowJump.H"
             #include "residence.H"
+            #include "henryExchange.H"
+            #include "replay.H"
             #include "stepWindows.H"
             #include "flowStep.H"
 
@@ -847,6 +860,8 @@ int main(int argc, char *argv[])
 
             deltaTNew = max(deltaTNew,deltaTMin);
 
+            #include "replayDeltaT.H"
+            #include "henryDeltaT.H"
             runTime.setDeltaT(deltaTNew);
 
             Info << "New timestep = " << runTime.deltaTValue() << endl;

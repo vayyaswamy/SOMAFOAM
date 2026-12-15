@@ -12,8 +12,14 @@ off dbdFoam gives the same fields and electrode currents as somaFoam.
 | step windows: time-step limits over parts of the period | `stepWindows { ... }` | `features/createStepWindows.H`, `features/stepWindows.H` |
 | cycle jump of the whole state between periodic cycles | `cycleJump { ... }` | `features/createCycleJump.H`, `features/cycleJump.H` |
 | reaction-rate tally per period | `rateTally { ... }` | `features/createRateTally.H`, `features/rateTally.H` |
+| phase-resolved replay: record one period of the charged species, then advance only the neutrals and gas temperature over many periods | `replay { ... }` | `features/createReplay.H`, `features/replay.H`, `features/replayDeltaT.H`, `features/replayWrite.H` |
+| Henry's-law exchange of a well-stirred liquid with tabulated gas densities | `henryExchange { active yes; ... }` | `features/createHenryExchange.H`, `features/henryExchange.H`, `features/henryDeltaT.H` |
 | lossy dielectric (conductivity of the barrier) | `0/<dielectric>/sigma` | `createDielectricFields.H`, `solvePoissonD.H`, `surfaceCharge.H`, `postStepTotalCurrent.H` |
 
 The usage and the entries of each dictionary are described at the top of its `create*.H` file.
 The volume-integrated plasma power (`plasmaPowerOutput yes;`) and photoionization
 (`constant/photoionizationProperties`) are shared with somaFoam.
+
+The PI power controller `rfPowerElectrodePI` is a separate library, `src/dbdPIElectrode`, built into
+`$FOAM_LIBBIN/libdbdPIElectrode.so`; a case that uses it adds `libs ("libdbdPIElectrode.so");` to its controlDict.
+Replay needs `multiSpeciesPlasmaModel::speciesSolutionSwitches()`, which this branch adds to the library.

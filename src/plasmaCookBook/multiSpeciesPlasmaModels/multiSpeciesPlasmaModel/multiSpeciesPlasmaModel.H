@@ -336,6 +336,9 @@ public:
 
         inline const speciesTable& species() const;
 
+        //- Per-species solve switches (dbdFoam replay holds the charged species)
+        PtrList<Switch>& speciesSolutionSwitches() { return speciesSolution_; }
+
         inline const volScalarField& N(const label i) const;
 
         inline const volScalarField& N(const word& specieName) const;
