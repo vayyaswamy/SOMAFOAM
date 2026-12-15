@@ -1,5 +1,10 @@
 
 
+    // Once per step, from the state of its start (solvers that declare photo)
+#ifdef SOMAFOAM_PHOTOIONIZATION
+    photo.correct(mspm(), thermo.Te(), thermo.p());
+#endif
+
     ionFlux = mspm().totalIonFlux();
     mspm().correct(Y, E, chemistry, fields);
 

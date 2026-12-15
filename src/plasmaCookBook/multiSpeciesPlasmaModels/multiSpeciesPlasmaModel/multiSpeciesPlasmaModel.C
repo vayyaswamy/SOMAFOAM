@@ -618,6 +618,11 @@ Foam::scalar Foam::multiSpeciesPlasmaModel::correct
 Foam::scalar
 Foam::multiSpeciesPlasmaModel::divFe()
 {
+    // No transport on a mesh without solution directions (zeroD): no limit
+    if (mesh_.nSolutionD() == 0)
+    {
+        return 0;
+    }
 
     tmp<volScalarField> tdivFe
     (

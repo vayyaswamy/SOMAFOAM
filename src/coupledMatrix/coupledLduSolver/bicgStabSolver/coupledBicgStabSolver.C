@@ -193,7 +193,9 @@ Foam::coupledSolverPerformance Foam::coupledBicgStabSolver::solve
             // Execute preconditioning
             preconPtr_->precondition(ph, p, cmpt);
             matrix_.Amul(v, ph, bouCoeffs_, interfaces_, cmpt);
-            alpha = rho/gSumProd(rw, v);
+            const scalar rwv = gSumProd(rw, v);
+            if (mag(rwv) < VSMALL) { break; }   // breakdown: residual is zero
+            alpha = rho/rwv;
 
             forAll (s, rowI)
             {
@@ -211,7 +213,8 @@ Foam::coupledSolverPerformance Foam::coupledBicgStabSolver::solve
             // Bug fix, Alexander Monakov, 11/Jul/2012
             preconPtr_->precondition(sh, s, cmpt);
             matrix_.Amul(t, sh, bouCoeffs_, interfaces_, cmpt);
-            omega = gSumProd(t, s)/gSumProd(t, t);
+            const scalar tt = gSumProd(t, t);
+            omega = (tt > VSMALL) ? gSumProd(t, s)/tt : 0;
 
             // Update solution and residual
             forAll (x, rowI)
@@ -240,6 +243,7 @@ Foam::coupledSolverPerformance Foam::coupledBicgStabSolver::solve
 
             solverPerf.finalResidual() = gSumMag(r)/normFactor;
             solverPerf.nIterations()++;
+            if (omega == 0) { break; }
         } while (!stop(solverPerf));
     }
 

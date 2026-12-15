@@ -574,6 +574,16 @@ inline Foam::scalar Foam::mixed<ThermoType>::correct
             }
         }
 
+        // Species held fixed (speciesSolution false) are part of the gas too:
+        // without them the background gas takes their share
+        forAll(species(), i)
+        {
+            if (i != bIndex_ && !speciesSolution_[i])
+            {
+                yt += N_[i]*W(i)/thermo_.rho()/plasmaConstants::A;
+            }
+        }
+
         volScalarField& yBgas = thermo_.composition().Y()[bIndex_];
 
         yBgas = scalar(1.0) - yt;
@@ -664,6 +674,17 @@ inline Foam::scalar Foam::mixed<ThermoType>::correct
                                   + chemistry.dRRDi(i)*NiLin
                                   - fvm::Sp(chemistry.dRRDi(i),Ni)
                                 );
+
+                                // Photoionization of O2 (somaFoam,
+                                // photoionization.H): electron and O2p
+                                if
+                                (
+                                    (species()[i] == "electron" || species()[i] == "O2p")
+                                 && mesh_.foundObject<volScalarField>("Sph")
+                                )
+                                {
+                                    NEqn() -= mesh_.lookupObject<volScalarField>("Sph");
+                                }
 
                                 solverPerf = NEqn->solve(mesh_.solutionDict().solver("Ni"));
                             }
@@ -888,6 +909,16 @@ inline Foam::scalar Foam::mixed<ThermoType>::correct
             }
         }
 
+
+        // Species held fixed (speciesSolution false) are part of the gas too:
+        // without them the background gas takes their share
+        forAll(species(), i)
+        {
+            if (i != bIndex_ && !speciesSolution_[i])
+            {
+                yt += N_[i]*W(i)/thermo_.rho()/plasmaConstants::A;
+            }
+        }
 
         volScalarField& yBgas = thermo_.composition().Y()[bIndex_];
 
