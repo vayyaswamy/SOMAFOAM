@@ -32,6 +32,31 @@ explains building, running, testing, clusters and post-processing; the
 reference manual [`doc/manual/somafoam_manual.pdf`](doc/manual/somafoam_manual.pdf)
 describes the equations, schemes and dictionary entries.
 
+## Plasma chemistry database
+
+Every plasma chemistry is kept once, as data, in [`chemistry/sets`](chemistry/README.md), and
+`scripts/plasmachem` writes it into a case, either for SOMAFOAM (somaFoam, dbdFoam) or for the
+OpenFOAM-10 plasma solvers (plasmaFoam_HB_log). Thirteen sets are included: dry air with O3/NOx,
+reduced air, O2/N2 ozonizer, humid air with HNOx, CO2 splitting with and without vibrational
+kinetics, CO2 at Martian pressure, N2/H2 ammonia, CH4/CO2 reforming, two argon sets, Ar/O2,
+helium and CF4/O2.
+
+```
+cd scripts
+python3 -m plasmachem list                                    # sets, variants and status
+python3 -m plasmachem info co2_splitting --variant vib        # species and reactions of a set
+python3 -m plasmachem somafoam ../runs/myCase air_ozone_nox --p 1atm --Tg 300
+python3 -m plasmachem of10 ../runs/myHBCase co2_splitting --variant novib --p 100Torr
+python3 -m plasmachem tables o2n2_ozone --gas O2=0.9,N2=0.1   # Boltzmann tables from LXCat files
+python3 -m plasmachem check                                   # charge and element balance of every set
+```
+
+The pressure, gas temperature and composition are given when the chemistry is written into a
+case; the sets themselves hold rates in SI units at reference conditions (see "Pressure, gas
+temperature and composition" in [`chemistry/README.md`](chemistry/README.md)). LXCat cross
+sections may not be redistributed and are not in the repository: each set lists what it needs in
+`lxcat/NEEDED.md` and the checksums in `lxcat/SHA256SUMS`.
+
 ## Features
 
 Options are set in the case dictionaries; the examples show them in use.
@@ -58,6 +83,7 @@ Options are set in the case dictionaries; the examples show them in use.
 | Faster time steps: reaction rates of the species equations `speciesChemistry perSpecies;` (default), `perPass` or `perStep` (rates of the start of the step), and `electronTemperature 1;` (one pass), in `innerIterations` of `constant/plasmaProperties`. With `perStep`, one pass, `Gauss linear` convection and `runTimeModifiable no;`, a 1D argon CCP takes as long per step as a single-pass time-marching solver | `src/plasmaCookBook/multiSpeciesPlasmaModels/multiSpeciesPlasmaModel/multiSpeciesPlasmaModelNumerics.C` |
 | Non-orthogonal correctors for the potential, species and electron energy equations, `nonOrthogonalCorrectors 2;` in `innerIterations` of `constant/plasmaProperties` (default 0) | `src/plasmaCookBook/multiSpeciesPlasmaModels/multiSpeciesPlasmaModel/multiSpeciesPlasmaModelNumerics.C` |
 | Terms of the electron energy equation (storage, heating, chemistry, convection, conduction, residual) in W/m3 at the write times, `writeEnergyBudget yes;` in `system/controlDict` (efullImplicit) | `src/plasmaCookBook/plasmaEnergyModels/eTemperature/efullImplicit/efullImplicit.C` |
+| Plasma chemistry database and writers for SOMAFOAM and OpenFOAM-10 cases | `chemistry/README.md`, `scripts/plasmachem` |
 | Python plotting scripts | `postprocessing/README.md` |
 
 Contributors:

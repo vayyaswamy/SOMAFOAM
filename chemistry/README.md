@@ -85,6 +85,35 @@ densities, and M is written as the background gas, or as one reaction per backgr
 harmonic-balance settings (`HBProperties`, neutral stage, controller) are not chemistry and are left to the case setup;
 `plasmachem.of10.lifetimes()` gives the neutral lifetimes against the background that choose the mean-only species.
 
+## Pressure, gas temperature and composition
+
+A set holds no pressure. Its rates are in SI units, k = A_SI (T/300)^b exp(−C_K/T) with A_SI in
+m^(3(n−1)) s^−1 for n reactants, its electron tables are functions of the mean energy (or E/N),
+and its mobilities and diffusion coefficients are given at the reference densities `mu_density`
+and `D_density` of `set.json`. The pressure p, the gas temperature Tg and the gas fractions x_g
+(`--p`, `--Tg`, `--gas`, default `gas` of `set.json`) enter only when a set is written into a
+case, through the gas density N = p/(kB Tg) and the background densities N_g = x_g N:
+
+| Where p enters | SOMAFOAM writer | OpenFOAM-10 writer |
+|---|---|---|
+| background gases | 0/<gas> fields set to N_g | `background { gas { density N_g; } }` in chemistryProperties; `P` in physicalProperties |
+| third body M | folded into the rate, A × N | written as the background gas (one reaction per gas if several), the solver multiplies by N_g |
+| background third body or third reactant | folded, A × N_g, so that each reaction has at most two reactants | kept in the reaction, the solver multiplies by N_g |
+| folded densities and Tg | each folded density carries (Tg/300)^−1, the density change at constant p | not needed |
+| rates marked `M folded in` (fall-off rates given at 1 atm) | A × p/1 atm | k × p/1 atm |
+| ion mobility, neutral diffusion | mu = mu_ref × mu_density/N, D = D_ref × D_density/N | ion tables in N mu (the solver divides by N); D = D_ref × D_density/N |
+| electron transport | tables of N mu and N D against Te; the solver divides by N | `rates/electrons` in N mu and N D against the mean energy |
+| electron-impact tables, two-body rates | unchanged | unchanged |
+
+The electron-impact rates depend on the pressure only through E/N, which the solver computes, so
+one set of Boltzmann tables serves every pressure for a given gas composition and Tg; a new
+composition, such as another O2 fraction, needs its own tables (`plasmachem tables`). Two limits
+follow from this. The p/1 atm scaling of `M folded in` rates is the low-pressure limit of a
+fall-off rate and holds only near 1 atm, and the Boltzmann tables leave out stepwise and
+superelastic collisions on excited states whose populations change with pressure. Gas-temperature
+rates are evaluated at Tg by OpenFOAM-10 (constant k) unless `--gas-heating` writes their Tg laws,
+while SOMAFOAM evaluates them with its own gas temperature.
+
 ## Boltzmann tables
 
 The air tables were made by SOMAFOAM electronBoltzmann (dry air, Phelps set, two-term, Tg 300 K) and converted by
