@@ -1,0 +1,28 @@
+{
+  "title": "CO2 at Martian pressure, Wang et al. 2022 (26 species, 333 reactions)",
+  "description": "Low-pressure CO2 chemistry with vibrational levels for Martian conditions (600 Pa, 210 K).",
+  "gas": {
+    "CO2": 1.0
+  },
+  "background": [
+    "CO2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "build/tools/make_tables.py: pure CO2, IST-Lisbon, Tg 210 K"
+  },
+  "mu_density": 2.0694201474399773e+23,
+  "D_density": 2.0694201474399773e+23,
+  "Tg": 210,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.044453750667507126,
+    "formula": "as co2_splitting",
+    "gas_mass_amu": 44.0095
+  },
+  "status": "runnable",
+  "validity": "CO2 near 600 Pa and 210 K.",
+  "provenance": "DBD-Michael mechanisms/co2_martian_vacuum2022 (2026-12)"
+}

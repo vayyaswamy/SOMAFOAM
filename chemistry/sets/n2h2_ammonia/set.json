@@ -1,0 +1,39 @@
+{
+  "title": "N2/H2 ammonia synthesis (36 species; core 93, full 181 reactions)",
+  "description": "N2/H2 DBD chemistry with NHx radicals and ions after van 't Veer et al. 2020, Hong et al. 2017 and Gordiets; surface_mechanism.csv holds the catalyst surface steps (not used by the volume writers).",
+  "gas": {
+    "N2": 0.25,
+    "H2": 0.75
+  },
+  "background": [
+    "N2",
+    "H2"
+  ],
+  "variants": {
+    "core": "mechanism_core.csv",
+    "full": "mechanism_full.csv"
+  },
+  "default_variant": "core",
+  "boltzmann": {
+    "default": null,
+    "build": {
+      "lxcat": [
+        "lxcat/N2_Phelps.txt",
+        "lxcat/H2.txt"
+      ],
+      "targets": [
+        "N2",
+        "H2"
+      ]
+    }
+  },
+  "mu_density": 2.6868e+25,
+  "D_density": 2.446313291792483e+25,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0,
+    "formula": "not set: Tion = Tg until an ion mobility in N2/H2 is chosen"
+  },
+  "status": "needs H2 cross sections (lxcat/NEEDED.md), then Boltzmann tables",
+  "validity": "N2/H2 DBD near 1 atm, Tg 300-450 K.",
+  "provenance": "DBD-Michael mechanisms/ammonia_synthesis (2026-12-03)"
+}

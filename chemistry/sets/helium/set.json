@@ -1,0 +1,28 @@
+{
+  "title": "Helium DBD, 6 species, 12 reactions",
+  "description": "Helium with He*, He2*, He+ and He2+ (SOMAFOAM sinusoidal-helium DBD example)",
+  "gas": {
+    "He": 1.0
+  },
+  "background": [
+    "He"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "imported SOMAFOAM tables (Te)"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "Tg": 300.0,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "provenance": "SOMAFOAM examples/dielectricCases/sinusoidal-helium",
+  "imported_reference": {
+    "note": "mu and D of species.csv are the case values; mu_density and D_density give the density they hold at"
+  }
+}

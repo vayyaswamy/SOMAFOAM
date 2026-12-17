@@ -1,0 +1,39 @@
+{
+  "title": "CH4/CO2 dry reforming (60 species; core 389, full 625 reactions)",
+  "description": "CH4/CO2 plasma chemistry with C2/C3 hydrocarbons, oxygenates and ions after Aerts et al. 2012, Snoeckx et al. and GRI-Mech 3.0.",
+  "gas": {
+    "CH4": 0.5,
+    "CO2": 0.5
+  },
+  "background": [
+    "CH4",
+    "CO2"
+  ],
+  "variants": {
+    "core": "mechanism_core.csv",
+    "full": "mechanism_full.csv"
+  },
+  "default_variant": "core",
+  "boltzmann": {
+    "default": null,
+    "build": {
+      "lxcat": [
+        "lxcat/CH4.txt",
+        "lxcat/CO2.txt"
+      ],
+      "targets": [
+        "CH4",
+        "CO2"
+      ]
+    }
+  },
+  "mu_density": 2.6868e+25,
+  "D_density": 2.446313291792483e+25,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0,
+    "formula": "not set: Tion = Tg"
+  },
+  "status": "needs CH4, CO2, CO and H2 cross sections (lxcat/NEEDED.md), then Boltzmann tables",
+  "validity": "CH4/CO2 DBD near 1 atm, Tg 300-500 K.",
+  "provenance": "DBD-Michael mechanisms/methane_reforming (2026-12)"
+}

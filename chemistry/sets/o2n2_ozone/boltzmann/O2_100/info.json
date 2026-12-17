@@ -1,0 +1,15 @@
+{
+ "gas": {
+  "O2": 1.0
+ },
+ "Tg": 300.0,
+ "growth": false,
+ "lxcat": [
+  "lxcat/air_Phelps.txt"
+ ],
+ "trace": [
+  "lxcat/IST-Lisbon_O3_extra.txt",
+  "lxcat/IST-Lisbon_O2_extra.txt"
+ ],
+ "missing": []
+}

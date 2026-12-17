@@ -1,0 +1,118 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  10
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      chemistryProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+// Argon with metastables: Lymberopoulos & Economou, J. Appl. Phys. 73, 3668
+// (1993), Table I.  Ar* is the composite 3P2 + 3P0 metastable level (n_m).
+//
+// Reactions use the species density field names of physicalProperties and
+// the background gases below.  The rate is mass action,
+// R = k prod(reactant densities); each species gains (products - reactants)
+// R.  energyLoss [eV] is the electron energy lost per event (negative for a
+// gain).  Rate models (rate):
+//
+//     constant      k                                  [SI]
+//     lookupTable   file: mean energy [eV], k [SI]     (relative to constant/)
+//     arrhenius     A Te^n exp(-Ea/Te), Te = 2/3 mean energy [eV]
+//
+// Rate coefficients in SI: m^3/s for two-body, m^6/s for three-body
+// reactions (Table I gives cm^3/s and cm^6/s).
+
+// Ground-state argon, n = P/(kB T_gas) = 3.22e22 m^-3
+background
+{
+    Ar
+    {
+        fraction    1;
+    }
+}
+
+reactions
+{
+    // R1-R4: k(mean electron energy) from the paper's Fig. 2 (Boltzmann
+    // solution), as tables in constant/rates/ (see the file headers)
+
+    excitation      // R1  Ar + e -> Ar* + e
+    {
+        reaction    "n_e + Ar -> n_e + n_m";
+        rate        lookupTable;
+        file        "rates/kExcitation.dat";
+        energyLoss  11.56;
+    }
+
+    ionization      // R2  Ar + e -> Ar+ + 2e
+    {
+        reaction    "n_e + Ar -> 2n_e + n_i";
+        rate        lookupTable;
+        file        "rates/kIonization.dat";
+        energyLoss  15.7;
+    }
+
+    stepwise        // R3  Ar* + e -> Ar+ + 2e
+    {
+        reaction    "n_e + n_m -> 2n_e + n_i";
+        rate        lookupTable;
+        file        "rates/kStepwise.dat";
+        energyLoss  4.14;
+    }
+
+    superelastic    // R4  Ar* + e -> Ar + e
+    {
+        reaction    "n_e + n_m -> n_e + Ar";
+        rate        lookupTable;
+        file        "rates/kSuperelastic.dat";
+        energyLoss  -11.56;
+    }
+
+    // R5-R8: constant rate coefficients (Table I)
+
+    quenchResonant  // R5  Ar* + e -> Ar^r + e (Ar^r radiates to Ar)
+    {
+        reaction    "n_e + n_m -> n_e + Ar";
+        rate        constant;
+        k           2e-13;          // 2e-7 cm^3/s
+    }
+
+    pooling         // R6  Ar* + Ar* -> Ar+ + Ar + e
+    {
+        reaction    "n_m + n_m -> n_i + Ar + n_e";
+        rate        constant;
+        k           6.2e-16;        // 6.2e-10 cm^3/s
+    }
+
+    quench2         // R7  Ar* + Ar -> 2Ar
+    {
+        reaction    "n_m + Ar -> 2Ar";
+        rate        constant;
+        k           3e-21;          // 3e-15 cm^3/s
+    }
+
+    quench3         // R8  Ar* + 2Ar -> Ar2 + Ar (Ar2 not tracked)
+    {
+        reaction    "n_m + 2Ar -> 3Ar";
+        rate        constant;
+        k           1.1e-43;        // 1.1e-31 cm^6/s
+    }
+}
+
+// Before the Fig. 2 tables are available, R1, R3 and R4 can be run with
+// approximate Arrhenius fits instead (not the paper's rates), e.g.
+//
+//  excitation   { ...; rate arrhenius; A 5.0e-15; n 0.74; Ea 11.56; }
+//  stepwise     { ...; rate arrhenius; A 6.8e-15; n 0.67; Ea 4.2; }
+//  superelastic { ...; rate constant;  k 2e-13; }
+
+// ************************************************************************* //

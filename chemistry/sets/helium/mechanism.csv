@@ -1,0 +1,27 @@
+id,type,reaction,A_SI,b,C_K,temperature_variable,third_body,energy_loss_eV,lxcat_process,branching,source,status,notes,use,b_Tg,C_Tg,T_max,table,heat_eV,bTe,native
+R1,electron_arrhenius_Te,electron + He -> Hem + electron,1.3525092422e-15,0.31,230000,Te,,19.8000416,,1,R1,V,,,,,,,,,
+R2,electron_arrhenius_Te,electron + Hem -> He + electron,6.4401587647e-17,0.31,0,Te,,-19.8000416,,1,R2,V,,,,,,,,,
+R3,electron_arrhenius_Te,electron + He -> Hep1 + electron + electron,1.2494792653e-16,0.68,285000,Te,,24.60005168,,1,R3,V,,,,,,,,,
+R4,electron_arrhenius_Te,electron + Hem -> Hep1 + electron + electron,1.4280676821e-14,0.6,55500,Te,,4.870010231,,1,R4,V,,,,,,,,,
+R5,electron_arrhenius_Te,electron + He2m -> He2p1 + electron + electron,7.2755431484e-17,0.71,39500,Te,,3.400007143,,1,R5,V,,,,,,,,,
+R6,neutral,electron + He2p1 -> Hem + He,3.1094886980e-14,-0.5,0,Tg,,,,1,R6,V,,,,,,,,,
+R11,neutral,electron + He2p1 -> He + He,9.9997662625e-16,0,0,Tg,,,,1,R11,V,,,,,,,,,
+R12,somafoam_native,electron + He2p1 + He -> He + He + He,,,,,,,,1,R12,V,SOMAFOAM form irreversiblethirdBodyArrheniusReaction kept verbatim; not usable by the OpenFOAM-10 writer,,,,,,,,"irreversiblethirdBodyArrheniusReaction
+electron + He2p1 + He = He + He + He
+((7.2529E14 0 0 )( 1 ))"
+R8,somafoam_native,Hem + He + He -> He2m + He,,,,,,,,1,R8,V,SOMAFOAM form irreversiblethirdBodyArrheniusReaction kept verbatim; not usable by the OpenFOAM-10 writer,,,,,,,,"irreversiblethirdBodyArrheniusReaction
+Hem + He + He = He2m + He
+(( 4.71438E8 0 0 ) ( 1 ))"
+R9,somafoam_native,Hep1 + He + He -> He2p1 + He,,,,,,,,1,R9,V,SOMAFOAM form irreversiblethirdBodyArrheniusReaction kept verbatim; not usable by the OpenFOAM-10 writer,,,,,,,,"irreversiblethirdBodyArrheniusReaction
+Hep1 + He + He = He2p1 + He
+(( 3.62645E10 0 0 ) ( 1 ))"
+R7,somafoam_native,Hem + Hem -> electron + He + Hep1,,,,,,,,1,R7,V,SOMAFOAM form metastableTwoImpactArrheniusReaction kept verbatim; not usable by the OpenFOAM-10 writer,,,,,,,,"metastableTwoImpactArrheniusReaction
+Hem + Hem = electron + He + Hep1
+(162597820500 0 0)
+(-2.40326e-18)
+(0.3)"
+R10,somafoam_native,He2m + He2m -> electron + He + He + He2p1,,,,,,,,1,R10,V,SOMAFOAM form metastableTwoImpactArrheniusReaction kept verbatim; not usable by the OpenFOAM-10 writer,,,,,,,,"metastableTwoImpactArrheniusReaction
+He2m + He2m = electron + He + He + He2p1
+(903321225000 0 0)
+(-2.19498e-18)
+(0.3)"

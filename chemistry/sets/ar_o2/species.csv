@@ -1,0 +1,11 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,mobility_table,source,notes
+electron,-1,0.00054858,,solved,,,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+Arp,1,39.9474,Ar:1,solved,9.085369304576061e-06,0.00020409162930569408,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+O2p,1,31.9983,O:2,solved,6.539246092998111e-06,0.00025294933053528207,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+Op,1,15.9989,O:1,solved,9.151692321124297e-06,0.00035400326168668955,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+Om,-1,15.9999,O:1,solved,9.151692321124297e-06,0.00035400326168668955,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+Arm,0,39.948,Ar:1,solved,1.098653135966872e-05,,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",lumped 4s metastable
+O,0,15.9994,O:1,solved,3.18029584603997e-05,,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",O(1D) lumped into O(3P)
+O2a,0,31.9988,O:2,solved,1.990750741672835e-05,,,"mk_aro2.py: Blanc's law at x(O2) 0.2, Langevin estimates, Einstein relation at Tg, LJ estimates for neutrals",
+Ar,0,39.948,Ar:1,background,,,,,
+O2,0,31.9988,O:2,background,,,,,

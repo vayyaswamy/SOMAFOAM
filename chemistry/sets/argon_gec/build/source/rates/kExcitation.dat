@@ -1,0 +1,42 @@
+# k_ex rate coefficient lookup table
+# Process: Ar + e -> Ar* + e
+# Energy exchange / threshold listed in Table I: 11.56 eV
+# Source: D. P. Lymberopoulos and D. J. Economou, "Fluid simulations of glow discharges: Effect of metastable atoms in argon," Journal of Applied Physics 73(8), 3668-3679 (1993).
+# Data basis: approximate digitization of Fig. 2 in the paper above.
+# The paper states that Fig. 2 gives processes 1-4 as functions of mean electron energy.
+# Original Fig. 2 rate-coefficient units: cm^3/s; values below are converted to m^3/s.
+# IMPORTANT: These are reconstructed from the published figure, not the authors' original numerical table.
+# Columns: meanElectronEnergy_eV    rateCoefficient_m3_per_s
+0.00000000e+00    0.00000000e+00
+5.00000000e-01    0.00000000e+00
+1.00000000e+00    0.00000000e+00
+1.50000000e+00    0.00000000e+00
+2.00000000e+00    0.00000000e+00
+2.50000000e+00    0.00000000e+00
+3.00000000e+00    0.00000000e+00
+3.50000000e+00    0.00000000e+00
+4.00000000e+00    1.00000000e-20
+4.50000000e+00    5.24807460e-20
+5.00000000e+00    6.45654229e-19
+5.50000000e+00    1.23026877e-17
+6.00000000e+00    5.75439937e-17
+6.50000000e+00    1.41253754e-16
+7.00000000e+00    2.39883292e-16
+7.50000000e+00    3.89045145e-16
+8.00000000e+00    4.78630092e-16
+8.50000000e+00    8.91250938e-16
+9.00000000e+00    1.25892541e-15
+9.50000000e+00    1.91526941e-15
+1.00000000e+01    2.81838293e-15
+1.05000000e+01    3.67375168e-15
+1.10000000e+01    4.57088190e-15
+1.15000000e+01    5.54671736e-15
+1.20000000e+01    6.60693448e-15
+1.25000000e+01    7.82107889e-15
+1.30000000e+01    9.12010839e-15
+1.35000000e+01    1.04237743e-14
+1.40000000e+01    1.17489755e-14
+1.45000000e+01    1.31078436e-14
+1.50000000e+01    1.44543977e-14
+1.55000000e+01    1.57522919e-14
+1.60000000e+01    1.69824365e-14

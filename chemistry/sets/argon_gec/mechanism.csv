@@ -1,0 +1,9 @@
+id,type,reaction,A_SI,b,C_K,temperature_variable,third_body,energy_loss_eV,lxcat_process,branching,source,status,notes,use,b_Tg,C_Tg,T_max,table,heat_eV,bTe,native
+R1,electron_table,electron + Ar -> electron + Arm,,,,Te,,11.56,,1,"Lymberopoulos and Economou 1993 J. Appl. Phys. 73 3668, Table I and Fig. 2 (excitation)",V,,,,,,,,,
+R2,electron_table,electron + Ar -> electron + electron + Arp,,,,Te,,15.7,,1,"Lymberopoulos and Economou 1993 J. Appl. Phys. 73 3668, Table I and Fig. 2 (ionization)",V,,,,,,,,,
+R3,electron_table,electron + Arm -> electron + electron + Arp,,,,Te,,4.14,,1,"Lymberopoulos and Economou 1993 J. Appl. Phys. 73 3668, Table I and Fig. 2 (stepwise)",V,,,,,,,,,
+R4,electron_table,electron + Arm -> electron + Ar,,,,Te,,-11.56,,1,"Lymberopoulos and Economou 1993 J. Appl. Phys. 73 3668, Table I and Fig. 2 (superelastic)",V,,,,,,,,,
+R5,neutral,electron + Arm -> electron + Ar,2e-13,0,0,Tg,,,,1,"Lymberopoulos and Economou 1993, Table I (quenchResonant)",V,R5  Ar* + e -> Ar^r + e (Ar^r radiates to Ar),,,,,,,,
+R6,neutral,Arm + Arm -> Arp + Ar + electron,6.2e-16,0,0,Tg,,,,1,"Lymberopoulos and Economou 1993, Table I (pooling)",V,R6  Ar* + Ar* -> Ar+ + Ar + e,,,,,,,,
+R7,neutral,Arm + Ar -> Ar + Ar,3e-21,0,0,Tg,,,,1,"Lymberopoulos and Economou 1993, Table I (quench2)",V,R7  Ar* + Ar -> 2Ar,,,,,,,,
+R8,neutral,Arm + Ar + Ar -> Ar + Ar + Ar,1.1e-43,0,0,Tg,,,,1,"Lymberopoulos and Economou 1993, Table I (quench3)",V,R8  Ar* + 2Ar -> Ar2 + Ar (Ar2 not tracked),,,,,,,,

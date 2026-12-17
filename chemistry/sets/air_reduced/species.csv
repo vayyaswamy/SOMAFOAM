@@ -1,0 +1,11 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,mobility_table,source,notes
+electron,-1,0.000548,,solved,,,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+N2p,1,28.0129,N:2,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+O2p,1,31.9983,O:2,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+N4p,1,56.0263,N:4,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+O4p,1,63.9971,O:4,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+O2m,-1,31.9993,O:2,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+Om,-1,15.9999,O:1,solved,,2.2e-4,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+N2C,0,28.0134,N:2,solved,2.0e-5,,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+N2,0,28.0134,N:2,background,,,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,
+O2,0,31.9988,O:2,background,,,,imported from /tmp/claude-1000/s/504841703124/scratchpad/ref/template,

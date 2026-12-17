@@ -1,0 +1,41 @@
+{
+  "title": "O2/N2 ozonizer chemistry, any O2 fraction (28 species, 214 reactions)",
+  "description": "Air chemistry extended for O2-rich ozonizers: O2(a), O2(b) and O3 electron impact (IST-Lisbon), O3 three-body formation with O3 as third body, wall rows.",
+  "gas": {
+    "O2": 1.0,
+    "N2": 0.0
+  },
+  "background": [
+    "O2",
+    "N2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann/O2_100",
+    "build": {
+      "lxcat": [
+        "lxcat/air_Phelps.txt"
+      ],
+      "trace": [
+        "lxcat/IST-Lisbon_O3_extra.txt",
+        "lxcat/IST-Lisbon_O2_extra.txt"
+      ],
+      "targets": [
+        "N2",
+        "O2"
+      ]
+    },
+    "source": "boltz2t two-term, pure O2, no growth, ionization as an energy loss (as electronBoltzmann), Tg 300 K; built with python3 -m plasmachem tables o2n2_ozone --gas O2=1.0 --tag boltzmann/O2_100 --no-growth"
+  },
+  "mu_density": 2.6868e+25,
+  "D_density": 2.446313291792483e+25,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.023998826305016995,
+    "formula": "as air_ozone_nox (O2+ in N2, 2.2e-4 m2/(V s)); refine for O2-rich gas"
+  },
+  "status": "runnable for pure O2 (boltzmann/O2_100); for an O2/N2 mixture build its tables first: python3 -m plasmachem tables o2n2_ozone --gas O2=X,N2=1-X --no-growth",
+  "validity": "O2/N2 mixtures from pure O2 to air near 1 atm, Tg 300-400 K.",
+  "provenance": "DBD-Michael mechanisms/ozone_O2N2 (2026-12-03)"
+}

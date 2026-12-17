@@ -1,0 +1,33 @@
+{
+  "title": "CF4/O2 etch chemistry, 29 species, 125 reactions",
+  "description": "Kimura and Noto 2006 CF4/O2 set with Plumb and Ryan fall-off, Toneli O2 chemistry and Boltzmann rates from LXCat Hayashi CF4 and Phelps O2 (see MECHANISM.md of the SOMAFOAM example)",
+  "gas": {
+    "CF4": 0.8,
+    "O2": 0.2
+  },
+  "background": [
+    "CF4"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "imported SOMAFOAM tables (Te)"
+  },
+  "mu_density": 3.2188332685087476e+22,
+  "D_density": 3.2188332685087476e+22,
+  "Tg": 300.0,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "provenance": "SOMAFOAM examples/zeroD/CF4O2 (built by mechanism/build_cf4o2_mechanism.py)",
+  "imported_reference": {
+    "note": "mu and D of species.csv are the case values; mu_density and D_density give the density they hold at"
+  },
+  "initial_fractions": {
+    "O2": 0.2
+  },
+  "transport": "0D set: the source case has mu = D = 0 for every species; give mobilities and diffusion coefficients before a 1D/2D run"
+}

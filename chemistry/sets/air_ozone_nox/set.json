@@ -1,0 +1,28 @@
+{
+  "title": "Dry air, ozone and NOx (28 species, 201 reactions)",
+  "description": "Full dry-air plasma chemistry of the DBD ozone/NOx study: N2/O2 electron impact (Phelps), Kossyi et al. 1992 ion and neutral chemistry, O3 and NOx (NO, NO2, NO3, N2O, N2O5).",
+  "gas": {
+    "N2": 0.79,
+    "O2": 0.21
+  },
+  "background": [
+    "N2",
+    "O2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "SOMAFOAM electronBoltzmann, N2 0.79 O2 0.21, Phelps set, two-term, Tg 300 K; build/make_tables.py"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.023998826305016995,
+    "formula": "Ti = Tg + c (E/N)^2, Wannier for O2+ in N2 with mu = 2.2e-4 m2/(V s) at 1 atm (as hb1d/tools/conv_hb_mech.py)"
+  },
+  "status": "runnable",
+  "validity": "Dry air near 1 atm, Tg 300-400 K, E/N up to about 1000 Td.",
+  "provenance": "DBD-Michael chemistry/mechanism.csv (2026-12); species values as chemistry/conv_mech.py"
+}

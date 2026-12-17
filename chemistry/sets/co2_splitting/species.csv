@@ -1,0 +1,46 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,Hf_eV,Ev_eV,source,notes
+electron,-1,0.000548579909,,solved,,,0.00000,0.00000,boltzmann/electrons.dat,
+CO2p,1,44.009,C:1 O:2,solved,4.8297e-06,1.8682e-04,9.69845,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+COp,1,28.0096,C:1 O:1,solved,5.4762e-06,2.1183e-04,12.86844,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+O2p,1,31.9983,O:2,solved,5.2635e-06,2.0360e-04,12.06970,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+Op,1,15.9989,O:1,solved,6.6141e-06,2.5584e-04,16.20067,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+C2O4p,1,88.0185,C:2 O:4,solved,4.1827e-06,1.6179e-04,,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+CO4p,1,76.0078,C:1 O:4,solved,4.2914e-06,1.6600e-04,,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+Om,-1,15.9999,O:1,solved,6.6139e-06,2.5584e-04,1.12147,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+O2m,-1,31.9993,O:2,solved,5.2634e-06,2.0360e-04,-0.44800,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+O3m,-1,47.9987,O:3,solved,4.7283e-06,1.8290e-04,-0.62413,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+CO3m,-1,60.0094,C:1 O:3,solved,4.4963e-06,1.7392e-04,,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+CO4m,-1,76.0088,C:1 O:4,solved,4.2914e-06,1.6600e-04,,0.00000,"Langevin K0 = 13.876/sqrt(alpha mu) at 1 atm 300 K, alpha(CO2) 2.507 A3 (CCCBDB)",
+CO,0,28.0101,C:1 O:1,solved,1.5628e-05,,-1.14556,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+O,0,15.9994,O:1,solved,2.5323e-05,,2.58257,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+O1D,0,15.9994,O:1,solved,2.5323e-05,,4.54997,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+O2,0,31.9988,O:2,solved,1.5575e-05,,0.00000,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+O3,0,47.9982,O:3,solved,1.0662e-05,,1.47867,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+C,0,12.0107,C:1,solved,2.4475e-05,,7.42787,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+COa,0,28.0101,C:1 O:1,solved,1.5628e-05,,4.86044,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+CO2,0,44.0095,C:1 O:2,background,1.1124e-05,,-4.07855,0.00000,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)",
+CO2va,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.99555,0.08300,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2vb,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.91155,0.16700,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2vc,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.82655,0.25200,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2vd,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.73955,0.33900,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v1,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.78729,0.29126,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v2,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.49912,0.57943,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v3,0,44.0095,C:1 O:2,vib,1.1124e-05,,-3.21405,0.86450,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v4,0,44.0095,C:1 O:2,vib,1.1124e-05,,-2.93207,1.14648,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v5,0,44.0095,C:1 O:2,vib,1.1124e-05,,-2.65318,1.42537,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v6,0,44.0095,C:1 O:2,vib,1.1124e-05,,-2.37738,1.70117,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v7,0,44.0095,C:1 O:2,vib,1.1124e-05,,-2.10467,1.97388,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v8,0,44.0095,C:1 O:2,vib,1.1124e-05,,-1.83506,2.24349,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v9,0,44.0095,C:1 O:2,vib,1.1124e-05,,-1.56854,2.51001,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v10,0,44.0095,C:1 O:2,vib,1.1124e-05,,-1.30511,2.77344,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v11,0,44.0095,C:1 O:2,vib,1.1124e-05,,-1.04477,3.03378,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v12,0,44.0095,C:1 O:2,vib,1.1124e-05,,-0.78753,3.29102,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v13,0,44.0095,C:1 O:2,vib,1.1124e-05,,-0.53337,3.54517,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v14,0,44.0095,C:1 O:2,vib,1.1124e-05,,-0.28231,3.79623,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v15,0,44.0095,C:1 O:2,vib,1.1124e-05,,-0.03435,4.04420,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v16,0,44.0095,C:1 O:2,vib,1.1124e-05,,0.21053,4.28908,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v17,0,44.0095,C:1 O:2,vib,1.1124e-05,,0.45231,4.53086,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v18,0,44.0095,C:1 O:2,vib,1.1124e-05,,0.69101,4.76956,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v19,0,44.0095,C:1 O:2,vib,1.1124e-05,,0.92661,5.00516,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v20,0,44.0095,C:1 O:2,vib,1.1124e-05,,1.15911,5.23766,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
+CO2v21,0,44.0095,C:1 O:2,vib,1.1124e-05,,1.38853,5.46708,"Chapman-Enskog binary D with CO2 at 1 atm 300 K, LJ from LoKI-GM Databases, Neufeld Omega(1,1)","vibrational level, variant vib only"
