@@ -1,0 +1,23 @@
+# Discharge regime in 1D, a starting case taken from the regime map of 1D air DBDs (current pulses per half cycle
+# against pd, f/p and t/d), with a 150 um air gap at 1 atm over a quartz barrier (eps_r 3.8) 150 um thick (t/d 1)
+# at 2 MHz, where the half period is shorter than about eight ion transit times, so that ions should survive
+# between half cycles and the discharge become a radio-frequency glow. The amplitude sets a gas-voltage amplitude
+# of about 1.5 times the Paschen breakdown voltage of the gap (1.10 kV with gamma 0.02), V0 = 1.5 Vb (1 + t/(eps_r
+# d)). Reduced air chemistry with photoionization and secondary emission 0.02 on both surfaces, as in the map.
+# After a run, python3 ../pulses.py <run dir> counts the current pulses in every half cycle and prints the two
+# numbers that decide the regime, the half period over the ion transit time and the ion space-charge field over the
+# breakdown field.
+geometry:
+  type: 1D
+  cell: 1um
+  wall: {first: 0.25um, growth: 1.1}
+  layers:
+    - {name: quartz, material: dielectric, epsr: 3.8, thickness: 150um, cells: 20}
+    - {name: gap, material: plasma, thickness: 150um}
+  ends: [electrode, ground]
+gas: {chemistry: air_reduced, pressure: 1atm, temperature: 300K}
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 2.1kV, frequency: 2MHz}}
+  ground: {role: ground, emission: {seec: 0.02}}
+  quartz: {emission: {seec: 0.02}}
+run: {end: 20 cycles, write: 1 cycle}

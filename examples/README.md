@@ -51,7 +51,7 @@ Release tag `v2.0.0`. Entries marked *planned* are being added for the release.
 
 ## Case files
 
-The examples in `ccp/`, `dbd/`, `icp/` and `zeroD/airPulsesNOx` are written as one case file each, `case.yaml`
+The examples in `ccp/`, `dbd/`, `icp/`, the new `zeroD/` cases and `benchmarks/lietzKushner2016Gas` are written as one case file each, `case.yaml`
 (see [`scripts/somacase/README.md`](../scripts/somacase/README.md)); `somafoam run <dir>/case.yaml`
 writes the case and runs it. They are also regression tests: their `Allrun` writes the case in
 `runs/r`, runs the first steps and compares the potential, the electron density and Te with
@@ -69,6 +69,10 @@ references after an intended change of the results.
 | `dbd/ozoneQuartz30kHz` | quartz-barrier air DBD for ozone, 30 kHz, replay | the dbdkit preset `ozone_quartz_kHz` |
 | `dbd/waterQuartzDeionized` | air DBD over 1 mm of deionized water (1e-4 S/m) on a 100 um quartz plate, 0.5 mm gap, 4 kV at 25 kHz, uptake at the water, replay | new; the quartz and the water are one dielectric region with epsilon and sigma per cell |
 | `dbd/waterQuartzTap` | the same with tap water (1e-2 S/m) | new |
+| `dbd/regimeMultiPulse`, `dbd/regimeSinglePulse`, `dbd/regimeRFGlow` | discharge regime in 1D: 150 um air gap, reduced air chemistry, a 1.5 mm quartz barrier at 10 kHz, a 150 um barrier at 10 kHz and at 2 MHz, gas-voltage amplitude 1.5 times breakdown | new starting cases of the 1D regime map; `dbd/pulses.py <run>` counts the pulses per half cycle and gives the half period over the ion transit time and the space-charge over the breakdown field |
+| `zeroD/oxygenOzonizer` | pure O2, 10 ns pulses of 100 J/m3 at 1 kHz, ozonizer chemistry | new; `zeroD/yield.py <run> O3` gives density, G value and g/kWh against specific energy |
+| `zeroD/co2Splitting` | pure CO2, the same pulses, CO2 chemistry without vibrational kinetics | new; for low conversion, since CO2 is held fixed |
+| `benchmarks/lietzKushner2016Gas` | gas phase of the Lietz and Kushner (2016) base case: humid air, 10 ns pulses at 500 Hz, 5000 pulses | new; `compare.py <run>` against the O3, NO2 and HNO2 densities stated in the paper; a comparison, since their mechanism and pulse energy are not published |
 | `zeroD/airPulsesNOx` | dry air in a closed volume, 10 ns triangular pulses of 100 J/m3 at 1 kHz, O3/NOx chemistry | new; the regression compares the electron density, Te, O3, NO and NO2 after 5 pulses |
 | `icp/planarCoilArgon` | axisymmetric argon ICP, planar coil above a quartz window, 30 W | replaces `icp/planarCoilArgon/makeCase.py` (its Maxwellian rate option is not carried over) |
 

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Regression test: the case is written from case.yaml in runs/r, the first 5 pulses (5 ms) are run with the standard
+# steps of somafoam, and the electron density, Te and the main products are compared with reference/fields.json.
+# ./Allrun store writes the reference instead.
+cd ${0%/*} || exit 1    # run from this directory
+
+rm -rf runs
+python3 $WM_PROJECT_DIR/scripts/somafoam setup case.yaml --out runs/r > log.setup 2>&1 || { tail log.setup; exit 1; }
+( cd runs/r && $WM_PROJECT_DIR/scripts/somafoam run . --in-place --steps --end-time 5e-3 > log.run 2>&1 ) || exit 1
+
+if [ "$1" = store ]
+then
+    rm -rf reference
+    python3 $WM_PROJECT_DIR/test/regression.py store runs/r reference electron Te CO O
+else
+    python3 $WM_PROJECT_DIR/test/regression.py compare runs/r reference --rtol 1e-6
+fi

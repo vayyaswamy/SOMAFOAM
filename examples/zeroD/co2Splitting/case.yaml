@@ -1,0 +1,12 @@
+# CO2 splitting in pure CO2 at 1 atm and 300 K in a closed volume, the CO2 set of the database without vibrational
+# kinetics (variant novib, 20 species), driven by triangular power pulses of 10 ns base width at 1 kHz with 100
+# J/m3 per pulse (100 J/L after the 1000 pulses of the run). CO2 is the only background gas of the set and is held
+# fixed, so the run is meant for low conversion, well below one per cent. python3 ../yield.py <run dir> CO gives
+# the CO density, its mole fraction and the energy yield (G value, g/kWh) against the specific energy. Variant vib
+# (45 species, 1400 reactions) adds the vibrational ladder for the study of non-equilibrium splitting.
+geometry: {type: 0D, gap: 1mm, area: 1cm2}
+gas: {chemistry: co2_splitting, variant: novib, pressure: 1atm, temperature: 300K}
+drive:
+  pulses: {frequency: 1kHz, energy: 100J/m3, width: 10ns}
+run: {end: 1000 cycles, write: 100 cycles}
+output: {probeEvery: 5}

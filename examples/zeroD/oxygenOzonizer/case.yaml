@@ -1,0 +1,14 @@
+# Ozone from pure oxygen at 1 atm and 300 K in a closed volume, the ozonizer chemistry of the database (O2/N2 set,
+# pure-O2 tables) driven by triangular power pulses of 10 ns base width at 1 kHz with 100 J/m3 per pulse, which
+# reaches 100 J/L after the 1000 pulses of the run. O2 is held fixed, which is accurate while O3 stays well below
+# one per cent of it (here up to about 100 J/L); in air (N2 present) gas: evolving: [O2] lets O2 be consumed.
+# python3 ../yield.py <run dir> O3 gives the ozone density and the energy yield in g/kWh against the specific
+# energy. A student can change the pulse energy, the frequency, the gas temperature or add N2 (composition, after
+# building the mixture tables with python3 -m plasmachem tables o2n2_ozone --gas O2=X,N2=1-X).
+geometry: {type: 0D, gap: 1mm, area: 1cm2}
+gas: {chemistry: o2n2_ozone, pressure: 1atm, temperature: 300K, composition: {O2: 1.0}}
+drive:
+  pulses: {frequency: 1kHz, energy: 100J/m3, width: 10ns}
+  seedIon: O2p
+run: {end: 1000 cycles, write: 100 cycles}
+output: {probeEvery: 5}
