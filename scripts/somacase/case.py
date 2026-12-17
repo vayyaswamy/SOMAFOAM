@@ -383,6 +383,9 @@ mergePatchPairs ();""" % L)
             if nosd:
                 raise CaseError("gas: evolving %s: no diffusion coefficient in species.csv" % ", ".join(nosd))
             fr = cs.fractions(g.get("composition"))
+            if not any(fr.get(x, 0) > 0 for x in keep):
+                raise CaseError("gas: evolving leaves only background gases of zero fraction (%s) as the closure gas; "
+                                "keep a gas of the mixture fixed" % ", ".join(keep))
             N = self.p/(1.380649e-23*self.Tg)
             for x in ev:
                 init.setdefault(x, fr.get(x, 0.0)*N)
