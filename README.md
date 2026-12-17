@@ -26,6 +26,46 @@ scripts/somafoam run zeroD/ArgonGlobal   # copy an example to ./runs and run it
 scripts/somafoam submit run plasma/2DAdaptiveMeshArgon --np 8   # same, as a SLURM job
 ```
 
+## Setting up a case: one file
+
+A case is described by one file, `case.yaml`, and `somafoam` writes everything else: the meshes of
+all regions, the chemistry, every dictionary and the initial and boundary conditions.
+
+```
+scripts/somafoam new dbd mycase          # or ccp, icp: a commented case.yaml to start from
+scripts/somafoam run mycase/case.yaml    # writes the case, meshes it and runs it
+scripts/somafoam submit run mycase/case.yaml --time 1-00:00:00 --cpus 8    # the same as a SLURM job
+```
+
+A one-dimensional air DBD, complete:
+
+```yaml
+geometry:
+  type: 1D
+  cell: 1um
+  wall: {first: 0.25um, growth: 1.1}
+  layers:
+    - {name: quartz, material: dielectric, epsr: 3.8, thickness: 3mm, cells: 60}
+    - {name: gap, material: plasma, thickness: 300um}
+  ends: [electrode, ground]
+gas: {chemistry: air_ozone_nox, pressure: 1atm, temperature: 300K}
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 8.45kV, frequency: 30kHz}}
+  ground: {role: ground}
+run: {end: 2000 cycles, write: 50 cycles}
+features:
+  replay: {startCycles: 3, stride: 1}
+```
+
+The geometry is drawn from rectangles with materials (plasma, dielectric, metal, and for an ICP the
+space of the inductive field), in 1D, 2D or axisymmetric r-z; the builder makes conforming block
+meshes for every region. A mesh of your own (polyMesh, blockMeshDict or gmsh) can be given instead.
+Drives are voltage waveforms, a set power with PI control, or a source behind an external circuit;
+an ICP coil is given by its turns. Every entry is described in
+[`scripts/somacase/README.md`](scripts/somacase/README.md), and any dictionary entry that has no
+name in the file is set in its `foam` section. The examples in `examples/ccp`, `examples/dbd` and
+`examples/icp` are case files.
+
 `scripts/somafoam` loads the environment itself. To use the applications
 directly, `source etc/bashrc` first. The **[user guide](doc/USER_GUIDE.md)**
 explains building, running, testing, clusters and post-processing; the
@@ -63,13 +103,15 @@ Options are set in the case dictionaries; the examples show them in use.
 
 | Feature | Where |
 |---|---|
-| Plasma with dielectric regions: `somaFoam` (coupled) or `plasmaMultiRegionFoam` (iterated) | `examples/plasmaDielectric/ArgonDBD` |
-| Scharfetter-Gummel fluxes: `fluxScheme scharfetterGummel;` in `constant/plasmaProperties` | `examples/plasma/1TorrArgonPlasma` |
-| Inner iterations, limits on the variables, acceleration of slow species: `innerIterations`, `limits`, `slowSpeciesAcceleration` in `constant/plasmaProperties` | `examples/plasma/100TorrArgonPlasma` (acceleration only) |
+| Plasma with dielectric regions: `somaFoam` (coupled) or `plasmaMultiRegionFoam` (iterated) | `examples/dbd/argonTwoBarriers`, `examples/dbd/water1GHz` |
+| Scharfetter-Gummel fluxes: `fluxScheme scharfetterGummel;` in `constant/plasmaProperties` | `examples/ccp/argon1Torr` |
+| Inner iterations, limits on the variables, acceleration of slow species: `innerIterations`, `limits`, `slowSpeciesAcceleration` in `constant/plasmaProperties` | `examples/dbd/water1GHz` (inner iterations, limits) |
 | Adaptive mesh refinement (1D, 2D, 3D): `constant/dynamicMeshDict`; `rebalancePar` for parallel runs | `examples/plasma/2DAdaptiveMeshArgon` |
 | Initial fields from formulas of x, y, z or as Gaussians: `setExpressionFields` | `examples/plasma/2DAdaptiveMeshArgon/system/setExpressionFieldsDict` |
 | Stop at a steady or periodic state when window-averaged fields stop changing: `convergenceStop` in `system/controlDict` (fields, window, tolerance, nWindows, startTime) | `applications/somaFoam/convergenceStop.H` |
 | Electrode voltage and current: `electrodeVoltageCurrent` function object | `system/controlDict` of the examples |
+| DBD additions, each off unless switched on: phase-resolved replay of the neutrals, slow-species jumps, cycle jumps, residence time, gas heating, step windows, rate tally, Henry exchange with a liquid, lossy dielectrics (formerly the separate solver dbdFoam; `dbdFoam` is now a link to `somaFoam`) | [`applications/somaFoam/FEATURES.md`](applications/somaFoam/FEATURES.md), `features:` of a case file |
+| Inductively coupled plasma: azimuthal vector potential on an `em` region, coil current scaled to a set power | `examples/icp/planarCoilArgon`, `examples/verification/icpSkinEffect` |
 | RF electrode at a given mean power (constant or a profile in time) with a blocking capacitor and sine, multi-harmonic or tabulated voltage waveforms: `rfPowerElectrode` condition for `Phi` | `doc/manual` |
 | Electron transport and rate tables from cross sections (LXCat format), two-term or Monte Carlo: `electronBoltzmann`; run by `somaFoam` at start-up with `electronBoltzmann yes;` in `constant/plasmaProperties` | step-by-step guide: [`applications/preProcessing/electronBoltzmann/README.md`](applications/preProcessing/electronBoltzmann/README.md); case `examples/electronBoltzmann/Argon` |
 | Ion energy and angular distributions at the walls from the fields of a run (Monte Carlo ion tracking): `ionTracker` | `examples/plasma/HeliumIonDistribution`, `doc/manual/ion_distribution_workflow.pdf` |

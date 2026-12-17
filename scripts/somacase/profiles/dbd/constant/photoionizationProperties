@@ -1,0 +1,18 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          photoionizationProperties;
+}
+
+efficiency        0.075;
+quenchingPressure 4000;
+oxygenFraction    0.21;
+ionizationRates   ( (N2 "$FOAM_CASE/constant/rate_ionN2") (O2 "$FOAM_CASE/constant/rate_ionO2") );
+
+// ************************************************************************* //

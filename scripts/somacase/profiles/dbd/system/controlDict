@@ -1,0 +1,73 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system";
+    object          controlDict;
+}
+
+libs                       ( "libfoam.so" "liblduSolvers.so" "libplasmaCookBook.so" "libplasmaFunctionObjects.so" "libtopoChangerFvMesh.so" "libplasmaDynamicMesh.so" );
+application                somaFoam;
+startFrom                  latestTime;
+startTime                  0;
+stopAt                     endTime;
+endTime                    1;
+deltaT                     1e-12;
+deltaTMin                  1e-12;
+deltaTMax                  2.5e-12;
+deltaTMaxDischarge         1e-10;
+dischargeCurrent           5.246;
+modeDiagnostics            yes;
+maxIonizationNumber        0.2;
+ionizationNumberMinDensity 1e10;
+MaxCo                      1e6;
+writeControl               runTime;
+writeInterval              1;
+purgeWrite                 0;
+writeFormat                ascii;
+writePrecision             10;
+writeCompression           uncompressed;
+timeFormat                 general;
+timePrecision              10;
+runTimeModifiable          yes;
+restartCapable             on;
+OptimisationSwitches
+{
+    commsType       nonBlocking;
+}
+DebugSwitches
+{
+    dimensionSet     0;
+    blockLduMatrix   1;
+    coupledLduMatrix 0;
+}
+functions
+{
+    electrodeVI
+    {
+        type               electrodeVoltageCurrent;
+        functionObjectLibs ("libplasmaFunctionObjects.so");
+        patches            (ground dielectric_1);
+    }
+    dumpObjects
+    {
+        type               writeRegisteredObject;
+        functionObjectLibs ("libIOFunctionObjects.so");
+        outputControl      outputTime;
+        objectNames        ("E" "surfC");
+    }
+    periodAverage
+    {
+        type               fieldAverage;
+        functionObjectLibs ("libfieldFunctionObjects.so");
+        outputControl      outputTime;
+        resetOnOutput      true;
+        fields             ( N_N2C { mean on; prime2Mean off; base time; } N_electron { mean on; prime2Mean off; base time; } Te { mean on; prime2Mean off; base time; } );
+    }
+}
+
+// ************************************************************************* //

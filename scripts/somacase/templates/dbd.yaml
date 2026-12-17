@@ -1,0 +1,43 @@
+# SOMAFOAM case file: one-dimensional dielectric barrier discharge in air.
+# Edit, then run:   somafoam run case.yaml      (or: somafoam submit run case.yaml)
+# Every entry is described in scripts/somacase/README.md. Quantities take units (um, mm, kV, kHz, Torr, ...).
+
+geometry:
+  type: 1D                       # 1D, planar or axisymmetric
+  cell: 1um                      # largest plasma cell
+  wall: {first: 0.25um, growth: 1.1}   # plasma cells graded from 0.25 um at every wall
+  layers:                        # from the bottom electrode up
+    - {name: quartz, material: dielectric, epsr: 3.8, thickness: 1.5mm, cells: 60}
+    - {name: gap, material: plasma, thickness: 300um}
+  ends: [electrode, ground]      # names of the bottom and top boundaries
+
+gas:
+  chemistry: air_ozone_nox       # a set of chemistry/sets (python3 -m plasmachem list)
+  pressure: 1atm
+  temperature: 300K
+  # composition: {N2: 0.79, O2: 0.21}
+  # initial: {electron: 1e10, default: 1e4, O3: 1e18}     # initial densities [1/m3]
+
+patches:
+  electrode:                     # the metal under the quartz
+    drive: {waveform: sine, amplitude: 8kV, frequency: 30kHz}
+    # drive: {power: 1kW/m2, frequency: 30kHz, amplitude: 5kV}     # power control (PI) instead
+  ground: {role: ground, emission: {seec: 0.05}}
+  quartz: {emission: {seec: 0.02}}            # the plasma side of the quartz
+  # water: {emission: {seec: 0}, uptake: default}   # a water barrier: no emission, uptake of NO2 NO3 N2O5 O3
+
+run:
+  end: 20 cycles                 # or a time: 500us
+  write: 1 cycle
+  np: 1                          # processes (1D: 1)
+
+# features:                      # solver additions, off unless listed
+#   replay: {startCycles: 3, stride: 1}     # phase-resolved replay of the neutrals
+#   slowJump: {species: [O3, NO, NO2, N2O, NO3, N2O5, O2a], mode: steady}
+#   gasHeating: {}
+#   residence: {tau: 1ms}
+
+# numerics: {dtMin: 1e-12, dtMax: 2e-9, maxIonizationNumber: 0.2, currentFloor: 2e-6}
+# output: {probes: {fields: [Phi, N_electron, Te], locations: [[0.5mm, 150um, 0.5mm]]}, average: [N_electron, Te]}
+# foam:                          # any entry of any case file, set directly
+#   system/fvSolution/solvers/Phi_Phi/tolerance: 1e-14

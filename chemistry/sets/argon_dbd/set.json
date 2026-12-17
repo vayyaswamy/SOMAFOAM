@@ -1,0 +1,28 @@
+{
+  "title": "Argon DBD, 4 species (e, Ar+, Ar*, Ar)",
+  "description": "",
+  "gas": {
+    "Ar": 1.0
+  },
+  "background": [
+    "Ar"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "imported SOMAFOAM tables (Te)"
+  },
+  "mu_density": 2.446313291792483e+24,
+  "D_density": 2.446313291792483e+24,
+  "Tg": 300.0,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "provenance": "imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/plasmaDielectric/ArgonDBD",
+  "imported_reference": {
+    "note": "mu and D of species.csv are the case values; mu_density and D_density give the density they hold at"
+  }
+}

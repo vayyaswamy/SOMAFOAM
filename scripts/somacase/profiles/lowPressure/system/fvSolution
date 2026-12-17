@@ -1,0 +1,87 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system";
+    object          fvSolution;
+}
+
+solvers
+{
+    Ni
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Nin
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Te
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Phi
+    {
+        solver          BiCGStab;
+        preconditioner  Cholesky;
+        relTol          0;
+        minIter         1;
+    }
+}
+PIMPLE
+{
+    momentumPredictor        no;
+    nOuterCorrectors         1;
+    nCorrectors              1;
+    nNonOrthogonalCorrectors 0;
+    residualControl
+    {
+        Phi
+        {
+            tolerance       1e-5;
+            relTol          0;
+        }
+        N_electron
+        {
+            tolerance       1e-4;
+            relTol          0;
+        }
+        N_Arp1
+        {
+            tolerance       1e-4;
+            relTol          0;
+        }
+        Te
+        {
+            tolerance       1e-4;
+            relTol          0;
+        }
+    }
+}
+relaxationFactors
+{
+    fields
+    {
+        ".*"            0.8;
+        ".*Final"       1.0;
+    }
+    equations
+    {
+        ”.*”            1;
+    }
+}
+
+// ************************************************************************* //

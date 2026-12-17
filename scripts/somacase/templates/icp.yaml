@@ -1,0 +1,37 @@
+# SOMAFOAM case file: axisymmetric inductively coupled argon discharge with a planar coil above a quartz window.
+# Edit, then run:   somafoam run case.yaml      (or: somafoam submit run case.yaml)
+# Every entry is described in scripts/somacase/README.md.
+
+geometry:
+  type: axisymmetric
+  cell: 4mm
+  wall: {first: 0.2mm, growth: 1.2}
+  shapes:
+    - {name: chamber, material: plasma, rect: [0, 10cm, 0, 10cm]}
+    - {name: window, material: dielectric, epsr: 3.8, rect: [0, 10cm, 10cm, 11.2cm]}
+    - {name: air, material: em, rect: [0, 10cm, 11.2cm, 16cm]}    # seen only by the inductive field
+  # labels: [{name: coil, shape: window, box: [1.5cm, 8.5cm, 11.2cm, 11.2cm]}]   # window top under the coil
+
+gas:
+  chemistry: argon
+  pressure: 20mTorr
+  temperature: 300K
+  initial: {electron: 1e16, default: 1e16}
+  electronTemperature: 2eV
+
+icp:
+  frequency: 13.56MHz
+  power: 50W
+  coil:
+    planar: {z: 11.85cm, r: [2cm, 3.5cm, 5cm, 6.5cm, 8cm]}
+    # helical: {r: 6cm, z0: 3cm, pitch: 1.5cm, turns: 4}    # a cylindrical coil instead
+    # turns: [[2cm, 11.85cm], [4cm, 11.85cm]]                # or every turn at (r, z)
+    width: 4mm                   # square conductors
+
+patches:
+  wall: {role: ground, bc: {Arm: {type: fixedValue, value: uniform 1e6}}}   # metastables quenched at the metal
+  window: {emission: {seec: 0.05}}
+  # coil: {role: electrode, drive: {waveform: sine, amplitude: 300V, frequency: 13.56MHz}}  # capacitive coupling
+
+run: {end: 200us, write: 10us, np: 8}
+numerics: {dt: 1e-10, dtMin: 1e-12, dtMax: 1e-10, maxCo: 10}

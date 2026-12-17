@@ -1,0 +1,57 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system";
+    object          fvSchemes;
+}
+
+ddtSchemes
+{
+    default         Euler;
+}
+gradSchemes
+{
+    default         Gauss linear;
+}
+divSchemes
+{
+    default                     none;
+    div(F,Ni)                   Gauss limitedLinear 1;
+    div((interpolate(eeFlux)&S),Te) Gauss limitedLinear 1;
+    div(F_electron)             Gauss linear;
+    div(eeFlux)                 Gauss linear;
+}
+laplacianSchemes
+{
+    default             none;
+    laplacian(eps,Phi)  Gauss linear orthogonal;
+    laplacian(eps0,Phi) Gauss linear orthogonal;
+    laplacian(D,Ni)     Gauss linear orthogonal;
+    laplacian(eC,Te)    Gauss linear orthogonal;
+    laplacian(photoS1)  Gauss linear orthogonal;
+    laplacian(photoS2)  Gauss linear orthogonal;
+    laplacian(photoS3)  Gauss linear orthogonal;
+    laplacian(photoS4)  Gauss linear orthogonal;
+    laplacian(D,T)      Gauss linear orthogonal;
+    laplacian(D,Nin)    Gauss linear orthogonal;
+}
+interpolationSchemes
+{
+    default         linear;
+}
+snGradSchemes
+{
+    default         linear;
+    grad(Phi)       Gauss linear orthogonal;
+}
+fluxRequired
+{
+    default         no;
+}
+
+// ************************************************************************* //

@@ -1,0 +1,17 @@
+# Quartz-barrier air DBD for ozone at 30 kHz: 300 um gap, 3 mm quartz (eps_r 3.8), 8.45 kV amplitude,
+# full dry-air O3/NOx chemistry, replay of the neutrals every cycle after 3 resolved cycles.
+geometry:
+  type: 1D
+  cell: 1um
+  wall: {first: 0.25um, growth: 1.1}
+  layers:
+    - {name: quartz, material: dielectric, epsr: 3.8, thickness: 3mm, cells: 60}
+    - {name: gap, material: plasma, thickness: 300um}
+  ends: [electrode, ground]
+gas: {chemistry: air_ozone_nox, pressure: 1atm, temperature: 300K}
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 8.45kV, frequency: 30kHz}}
+  ground: {role: ground}
+run: {end: 2000 cycles, write: 50 cycles}
+features:
+  replay: {startCycles: 3, stride: 1}

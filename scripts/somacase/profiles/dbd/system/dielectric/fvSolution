@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system/dielectric_N";
+    object          fvSolution;
+}
+
+solvers
+{
+    Phi
+    {
+        solver          PCG;
+        preconditioner  Cholesky;
+        tolerance       1e-14;
+        relTol          0;
+        minIter         1;
+    }
+}
+relaxationFactors
+{
+}
+
+// ************************************************************************* //

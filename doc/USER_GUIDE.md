@@ -94,8 +94,9 @@ every example with its solver and whether it is a test.
 | Directory | Content |
 |---|---|
 | `flow/` | gas flow with analytic solutions, which are tests |
-| `plasma/` | one- and two-dimensional discharges, adaptive refinement, external circuits, ion distributions |
-| `plasmaDielectric/`, `dielectricCases/` | discharges with dielectric regions |
+| `ccp/`, `dbd/`, `icp/` | case files (`case.yaml`): capacitive, barrier and inductive discharges |
+| `plasma/` | adaptive refinement, ion distributions |
+| `dielectricCases/` | a helium DBD with a gmsh mesh |
 | `zeroD/` | global models and chemistry on one cell |
 | `electronBoltzmann/` | electron transport and rate tables from cross sections |
 
@@ -166,10 +167,10 @@ in [`examples/README.md`](../examples/README.md).
 
 ```
 somafoam submit build
-somafoam submit run plasma/2DCurvedElectrodeReactor --np 28 --dir /mnt/borgstore/$USER/somafoam_runs
+somafoam submit run ccp/curvedElectrode2D/case.yaml --np 28 --dir /mnt/borgstore/$USER/somafoam_runs
 somafoam submit test --jobs 4 --scratch /mnt/borgstore/$USER/somafoam_tests --keep
 somafoam submit run zeroD/CF4O2 --partition test --time 00:30:00
-somafoam submit run plasma/100TorrArgonPlasma --sbatch=--mem=64G
+somafoam submit run ccp/argon100Torr/case.yaml --sbatch=--mem=64G
 somafoam submit build --print       # show the job script without submitting
 ```
 
@@ -229,7 +230,7 @@ histories, two-dimensional maps and electrode currents without ParaView. They ne
 [`postprocessing/README.md`](../postprocessing/README.md).
 
 ```
-postprocessing/plot_1d.py runs/plasma_100TorrArgonPlasma --fields electron Arp1 Te --times latest
+postprocessing/plot_1d.py examples/ccp/argon100Torr --fields electron Arp1 Te --times latest
 postprocessing/plot_2d.py runs/plasma_2DAdaptiveMeshArgon --fields electron Te --time latest -o ne.png
 postprocessing/plot_electrodes.py runs/plasma_2DAdaptiveMeshArgon
 ```

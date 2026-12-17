@@ -11,7 +11,7 @@ compare reads the same values from the run and prints for each field the
 largest difference relative to the largest value of the reference, and PASS
 when all are below rtol. The
 regression tests of the examples use it after a run of a fixed number of
-steps (see the Allrun of plasma/1TorrArgonPlasma/defaultSchemes).
+steps (see the Allrun of ccp/argon1Torr).
 """
 import json
 import os

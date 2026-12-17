@@ -1,0 +1,52 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          plasmaProperties;
+}
+
+plasmaModel       mixed<constGasThermoPhysics>;
+activeSpecies     10;
+backgroundGas     N2;
+multiTimeStep     false;
+fluxScheme        scharfetterGummel;
+electron
+{
+    diffusionModel     einsteinRelation;
+    mobilityModel      eTemp;
+    charge             -1;
+    speciesSolution    true;
+    collisionFrequency muBased;
+    transportModel     driftDiffusion;
+}
+energyModel
+{
+    electron        efullImplicit;
+    ion             gasCorrectedTemp;
+    ionSpecie       O2m;
+    backgroundGas   N2;
+    gas             none;
+}
+innerIterations
+{
+    speciesChemistry    perStep;
+    chargedSpecies      4;
+    neutralSpecies      2;
+    electronTemperature 6;
+    tolerance           1e-5;
+    reportUnconverged   yes;
+}
+limits
+{
+    densityFloor    1e4;
+    TeMin           300;
+    TeMax           2e5;
+}
+electronBoltzmann no;
+
+// ************************************************************************* //

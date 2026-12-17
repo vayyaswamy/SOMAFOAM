@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          plasmaProperties;
+}
+
+plasmaModel     mixed<constGasThermoPhysics>;
+activeSpecies   2;
+backgroundGas   Ar;
+multiTimeStep   false;
+fluxScheme      scharfetterGummel;
+electron
+{
+    diffusionModel     eTemp;
+    mobilityModel      eTemp;
+    charge             -1;
+    speciesSolution    true;
+    collisionFrequency muBased;
+    transportModel     driftDiffusion;
+}
+energyModel
+{
+    electron        efullImplicit;
+    ion             gasTemp;
+    gas             none;
+}
+
+// ************************************************************************* //

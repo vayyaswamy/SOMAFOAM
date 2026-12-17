@@ -1,0 +1,28 @@
+# Argon CCP at 100 Torr: 2 mm gap, 100 V at 40 MHz with a 50 V bias.
+# Regression test (Allrun): the first 2e-8 s against reference/fields.json.
+profile: lowPressure
+geometry:
+  type: 1D
+  depth: 2mm
+  layers:
+    - {name: gap, material: plasma, thickness: 2mm, cells: 300}
+  ends: [electrode, ground]
+gas:
+  chemistry: argon
+  pressure: 100Torr
+  temperature: 300K
+  electronTemperature: 10000K
+  initial: {electron: 5e14, Arp1: 5e14, Arm: 1e15}
+patches:
+  electrode:
+    drive: {waveform: sine, amplitude: 100V, frequency: 40MHz, bias: 50V}
+    emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
+    ionWall: zeroGradient
+  ground:
+    emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
+    ionWall: zeroGradient
+run: {end: 10us, write: 0.1us}
+foam:
+  0/Ar/internalField: uniform 3.2203E24
+  0/p/internalField: uniform 13332.24
+  constant/plasmaProperties/fluxScheme: null   # the original example uses the default flux scheme

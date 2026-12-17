@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system/em";
+    object          fvSolution;
+}
+
+solvers
+{
+    A
+    {
+        solver          BiCGStab;
+        preconditioner  Cholesky;
+        tolerance       1e-10;
+        relTol          0;
+        minIter         1;
+        maxIter         20000;
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,94 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "system";
+    object          fvSolution;
+}
+
+solvers
+{
+    Sph
+    {
+        solver          PCG;
+        preconditioner  Cholesky;
+        tolerance       1e-10;
+        relTol          1e-6;
+        maxIter         500;
+    }
+    Ni
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Nin
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Te
+    {
+        solver          BiCGStab;
+        preconditioner  DILU;
+        relTol          0.0;
+        minIter         1;
+    }
+    Phi
+    {
+        solver          PCG;
+        preconditioner  Cholesky;
+        tolerance       1e-14;
+        relTol          0;
+        minIter         1;
+    }
+    Phi_Phi
+    {
+        solver          BiCGStab;
+        preconditioner  Cholesky;
+        relTol          0;
+        minIter         1;
+        tolerance       1e-13;
+        maxIter         500;
+    }
+    Phi_Phi_Phi
+    {
+        solver          BiCGStab;
+        preconditioner  Cholesky;
+        relTol          0;
+        minIter         1;
+        tolerance       1e-13;
+        maxIter         500;
+    }
+}
+PIMPLE
+{
+    momentumPredictor           no;
+    nOuterCorrectors            50;
+    chargedSpeciesTolerance     1e-6;
+    stepRejection               yes;
+    deltaTIncreaseAfterRejection 1.2;
+    nCorrectors                 1;
+    nNonOrthogonalCorrectors    0;
+}
+relaxationFactors
+{
+    fields
+    {
+        ".*"            1;
+        ".*Final"       1.0;
+    }
+    equations
+    {
+        ".*"            1;
+    }
+}
+
+// ************************************************************************* //

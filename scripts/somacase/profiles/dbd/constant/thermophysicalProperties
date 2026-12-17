@@ -1,0 +1,18 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  written by somacase from the case file; edit the case file, not this file
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2.0;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          thermophysicalProperties;
+}
+
+thermoType              hsPsiMixtureThermo<reactingMixture<constGasThermoPhysics>>;
+chemistryReader         foamChemistryReader;
+foamChemistryFile       "$FOAM_CASE/constant/reactions";
+foamChemistryThermoFile "$FOAM_CASE/constant/thermoProperties";
+
+// ************************************************************************* //

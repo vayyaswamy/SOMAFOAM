@@ -1,0 +1,29 @@
+# SOMAFOAM case file: axisymmetric capacitively coupled argon discharge (a GEC-like cell).
+# Edit, then run:   somafoam run case.yaml      (or: somafoam submit run case.yaml)
+# Every entry is described in scripts/somacase/README.md.
+
+geometry:
+  type: axisymmetric             # r-z, 5 degree wedge; the axis is r = 0
+  cell: 1mm
+  wall: {first: 50um, growth: 1.2}
+  shapes:                        # painted in order; later shapes cover earlier ones
+    - {name: chamber, material: plasma, rect: [0, 8cm, 0, 4.5cm]}
+    - {name: electrode, material: metal, rect: [0, 5cm, 0, 1cm]}        # powered electrode
+    - {name: ring, material: dielectric, epsr: 3.8, rect: [5cm, 6cm, 0, 1cm]}
+    - {name: ground, material: metal, rect: [0, 5cm, 3.5cm, 4.5cm]}     # grounded upper electrode
+  boundaries: {default: walls}   # the chamber walls
+
+gas:
+  chemistry: argon
+  pressure: 100mTorr
+  temperature: 300K
+  initial: {electron: 1e15, default: 1e15}
+
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 100V, frequency: 13.56MHz}}
+  ground: {role: ground}
+  walls: {role: ground}
+  ring: {emission: {seec: 0.05}}
+
+run: {end: 20 cycles, write: 5 cycles, np: 8}
+numerics: {dt: 1e-10, dtMax: 1e-10, maxCo: 10}

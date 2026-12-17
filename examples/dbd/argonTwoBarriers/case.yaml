@@ -1,0 +1,23 @@
+# Argon DBD at 76 Torr: 0.2 mm gap between two dielectric layers (eps_r 5) of 20 um,
+# 500 V at 1 MHz on the electrode under the lower layer. Regression test (Allrun): the first 2e-8 s.
+profile: lowPressure
+geometry:
+  type: 1D
+  depth: 0.2mm
+  layers:
+    - {name: lower, material: dielectric, epsr: 5, thickness: 20um, cells: 10}
+    - {name: gap, material: plasma, thickness: 0.2mm, cells: 1000}
+    - {name: upper, material: dielectric, epsr: 5, thickness: 20um, cells: 40}
+  ends: [electrode, ground]
+gas:
+  chemistry: argon_dbd
+  pressure: 10132.5Pa
+  temperature: 300K
+  electronTemperature: 10000K
+  initial: {electron: 1e10, Arp1: 1e10, Arm: 1e16}
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 500V, frequency: 1MHz}}
+  ground: {}
+  lower: {emission: {seec: 0.05, ionSeec: 0, workFunction: 1}}
+  upper: {emission: {seec: 0.05, ionSeec: 0, workFunction: 1}}
+run: {end: 1us, write: 0.1us}

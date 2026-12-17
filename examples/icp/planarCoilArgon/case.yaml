@@ -1,0 +1,35 @@
+# Axisymmetric argon ICP at 50 mTorr: chamber of radius 10 cm and height 10 cm under a quartz window
+# (eps_r 3.8, 12 mm), five-turn planar coil of 4 mm conductors at z = 11.85 cm, 30 W at 13.56 MHz.
+# The part of the window top under the coil carries 300 V at the coil frequency (capacitive coupling).
+# Grid as the earlier makeCase.py (refinement 1): graded toward the walls of the chamber.
+profile: lowPressure
+geometry:
+  type: axisymmetric
+  wedge: 5
+  shapes:
+    - {name: chamber, material: plasma, rect: [0, 10cm, 0, 10cm]}
+    - {name: window, material: dielectric, epsr: 3.8, rect: [0, 10cm, 10cm, 11.2cm]}
+    - {name: air, material: em, rect: [0, 10cm, 11.2cm, 16cm]}
+  labels:
+    - {name: coil, shape: window, box: [1.5cm, 8.5cm, 11.2cm, 11.2cm]}
+  grid:
+    r: [{to: 1.5cm, cells: 5}, {to: 8.5cm, cells: 21}, {to: 10cm, cells: 14, grading: 0.02}]
+    z: [{to: 1.5cm, cells: 12, grading: 50}, {to: 8.5cm, cells: 20}, {to: 10cm, cells: 12, grading: 0.02},
+        {to: 11.2cm, cells: 4}, {to: 12.4cm, cells: 6}, {to: 16cm, cells: 8}]
+gas:
+  chemistry: argon
+  pressure: 50mTorr
+  temperature: 300K
+  electronTemperature: 23000K
+  initial: {electron: 1e16, Arp1: 1e16, Arm: 1e16}
+icp:
+  frequency: 13.56MHz
+  power: 30W
+  coil: {planar: {z: 11.85cm, r: [2cm, 3.5cm, 5cm, 6.5cm, 8cm]}, width: 4mm}
+patches:
+  wall: {role: ground, bc: {Arm: {type: fixedValue, value: uniform 1e6}}}
+  coil: {role: electrode, drive: {waveform: sine, amplitude: 300V, frequency: 13.56MHz}}
+  window: {emission: {seec: 0.05}}
+run: {end: 200us, write: 5us}
+numerics: {dt: 1e-10, dtMin: 1e-12, dtMax: 1e-10, maxCo: 10}
+# the metastables are quenched at the metal walls (de-excitation probability near one at 50 mTorr)

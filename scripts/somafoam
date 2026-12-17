@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """somafoam: build SOMAFOAM, run its examples and tests, and submit them to SLURM.
 
+    somafoam new dbd|ccp|icp [DIR]        start a case: copies a commented case.yaml to edit
+    somafoam setup case.yaml [--out DIR]  write the whole case (mesh, chemistry, dictionaries) from case.yaml
+    somafoam run case.yaml                set up and run the case (also: somafoam submit run case.yaml)
     somafoam build [-j N]                 build everything (log in logs/)
     somafoam list                         list the examples and which are tests
     somafoam run CASE [options]           copy an example to a run directory and run it
@@ -9,7 +12,8 @@
     somafoam submit build|run|test ...    the same commands as a SLURM batch job
     somafoam env                          show the environment that the commands use
 
-CASE is a directory under examples/ (for example plasma/2DAdaptiveMeshArgon) or any
+A case is described by one file, case.yaml (scripts/somacase/README.md lists every entry).
+CASE is a case.yaml, a directory under examples/ (for example plasma/2DAdaptiveMeshArgon) or any
 case directory. The environment (etc/bashrc and the site file in scripts/sites/) is
 loaded by the command itself, so nothing has to be sourced first. See
 doc/USER_GUIDE.md for the full description.
@@ -105,13 +109,28 @@ def find_examples():
     out = []
     for d, dirs, files in os.walk(EXAMPLES):
         dirs[:] = [x for x in dirs if not (x.startswith("processor") or x in ("0", "constant", "system", "reference", "mechanism", "gmsh"))]
-        if os.path.isfile(os.path.join(d, "system", "controlDict")):
+        if os.path.isfile(os.path.join(d, "system", "controlDict")) or os.path.isfile(os.path.join(d, "case.yaml")):
             out.append(os.path.relpath(d, EXAMPLES))
     return sorted(out)
 
 
+def yaml_of(name):
+    """The case.yaml of a name: the file itself, a directory holding one (without a written case), or an example."""
+    if name.endswith((".yaml", ".yml")) and os.path.isfile(name):
+        return os.path.abspath(name)
+    for p in (name, os.path.join(EXAMPLES, name)):
+        if os.path.isfile(os.path.join(p, "case.yaml")) and not os.path.isfile(os.path.join(p, "system", "controlDict")):
+            return os.path.abspath(os.path.join(p, "case.yaml"))
+    hits = [c for c in find_examples() if name.lower() in c.lower()]
+    if len(hits) == 1 and os.path.isfile(os.path.join(EXAMPLES, hits[0], "case.yaml")):
+        return os.path.join(EXAMPLES, hits[0], "case.yaml")
+    return None
+
+
 def resolve_case(name):
     for p in (name, os.path.join(EXAMPLES, name)):
+        if os.path.isfile(os.path.join(p, "case.yaml")) and not os.path.isfile(os.path.join(p, "system", "controlDict")):
+            return os.path.abspath(p)
         if os.path.isfile(os.path.join(p, "system", "controlDict")):
             return os.path.abspath(p)
     hits = [c for c in find_examples() if name.lower() in c.lower()]
@@ -123,6 +142,8 @@ def resolve_case(name):
 
 
 def application(case):
+    if not os.path.isfile(os.path.join(case, "system", "controlDict")):
+        return "somaFoam"
     s = open(os.path.join(case, "system", "controlDict")).read()
     m = re.search(r"^\s*application\s+(\w+)\s*;", s, re.M)
     return m.group(1) if m else "somaFoam"
@@ -147,7 +168,7 @@ def first_line(path):
 def describe(case):
     rel = os.path.relpath(case, EXAMPLES)
     test = os.path.isfile(os.path.join(case, "Allrun"))
-    title = first_line(os.path.join(case, "README.md"))
+    title = first_line(os.path.join(case, "README.md")) or first_line(os.path.join(case, "case.yaml"))
     return rel, ("test" if test else "example"), application(case), title
 
 
@@ -170,7 +191,7 @@ def plan_steps(case, np_):
     app = application(case)
     if np_ > 1:
         steps.append(("decomposePar", "decomposePar -force"))
-        for r in regions:
+        for r in regions + (["em"] if os.path.isdir(os.path.join(case, "constant", "em")) else []):
             steps.append(("decomposePar." + r, "decomposePar -force -region " + r))
         steps.append((app, "mpirun -np %d %s -parallel" % (np_, app)))
     else:
@@ -224,6 +245,53 @@ def cmd_build(a):
     return 1
 
 
+def _somacase():
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import somacase.case as sc
+    return sc
+
+
+def _results(d):
+    return [x for x in os.listdir(d) if re.fullmatch(r"[0-9.eE+-]+", x) and x not in ("0",) and os.path.isdir(os.path.join(d, x))] \
+        + [x for x in os.listdir(d) if x.startswith("processor")]
+
+
+def cmd_setup(a):
+    sc = _somacase()
+    cfg = sc.load(a.file)
+    out = os.path.abspath(a.out or os.path.dirname(os.path.abspath(a.file)))
+    if os.path.isdir(out) and _results(out) and not a.force:
+        sys.exit("%s holds results (%s); use --force to write the case over them, or --out DIR"
+                 % (out, " ".join(sorted(_results(out))[:4])))
+    try:
+        d = sc.setup(cfg, out=out)
+    except (sc.CaseError, ValueError) as e:
+        sys.exit("case.yaml: %s" % e)
+    print("Case written to %s" % d)
+    print(open(os.path.join(d, "CASE_INFO")).read().strip().splitlines()[-1] if os.path.exists(os.path.join(d, "CASE_INFO")) else "")
+    print("Next:  somafoam run %s      (or: somafoam submit run %s)" % (a.file, a.file))
+    return 0
+
+
+def cmd_new(a):
+    src = os.path.join(ROOT, "scripts", "somacase", "templates", a.kind + ".yaml")
+    if not os.path.exists(src):
+        sys.exit("no template %s (known: %s)" % (a.kind, " ".join(sorted(f[:-5] for f in os.listdir(os.path.dirname(src))))))
+    d = os.path.abspath(a.dir or a.kind)
+    os.makedirs(d, exist_ok=True)
+    dst = os.path.join(d, "case.yaml")
+    if os.path.exists(dst) and not a.force:
+        sys.exit("%s exists (use --force)" % dst)
+    shutil.copy2(src, dst)
+    print("Wrote %s; edit it, then:  somafoam run %s" % (dst, os.path.relpath(dst)))
+    return 0
+
+
+def cmd_fix_mesh(a):
+    _somacase().fix_mesh(os.path.abspath(a.dir))
+    return 0
+
+
 def cmd_list(a):
     rows = [describe(os.path.join(EXAMPLES, c)) for c in find_examples()]
     w = max(len(r[0]) for r in rows)
@@ -242,6 +310,30 @@ def run_dir_for(case, a):
 
 
 def cmd_run(a):
+    y = yaml_of(a.case)
+    if y:
+        sc = _somacase()
+        cfg = sc.load(y)
+        example = y.startswith(EXAMPLES + os.sep)
+        out = run_dir_for(os.path.dirname(y), a) if (example and not a.in_place) else os.path.dirname(y)
+        fresh = not os.path.exists(os.path.join(out, "constant", "plasmaProperties"))
+        if example and not a.in_place and os.path.exists(out) and not a.dry_run:
+            if not a.force:
+                sys.exit("%s exists; use --force to replace it or --tag NAME for a second copy" % out)
+            shutil.rmtree(out)
+            fresh = True
+        if (fresh or a.setup) and not a.dry_run:
+            if _results(out) and not a.force:
+                sys.exit("%s holds results; use --force to set the case up again over them" % out)
+            sc.setup(cfg, out=out)
+            print("Case written from %s" % y)
+        if a.dry_run and not os.path.exists(out):
+            print("Case     %s\nRun dir  %s\nSteps:\n  somafoam setup (case.yaml -> %s)\n  bash ./Allmesh\n  somaFoam" % (y, out, out))
+            return 0
+        a.case, a.in_place = out, True
+        if a.np == 1:
+            a.np = int((cfg.get("run") or {}).get("np", 1))
+        a.steps = True
     src = resolve_case(a.case)
     dst = src if a.in_place else run_dir_for(src, a)
     np_ = a.np
@@ -395,6 +487,19 @@ def main():
 
     sub.add_parser("list", help="list the examples")
 
+    p = sub.add_parser("setup", help="write a case from its case.yaml")
+    p.add_argument("file")
+    p.add_argument("--out", help="case directory (default: the directory of case.yaml)")
+    p.add_argument("--force", action="store_true", help="write over a directory that holds results")
+
+    p = sub.add_parser("new", help="start a case from a commented case.yaml (dbd, ccp, icp)")
+    p.add_argument("kind")
+    p.add_argument("dir", nargs="?")
+    p.add_argument("--force", action="store_true")
+
+    p = sub.add_parser("fix-mesh", help="(used by Allmesh) rename and type the patches of converted meshes")
+    p.add_argument("dir")
+
     p = sub.add_parser("run", help="copy an example to a run directory and run it")
     p.add_argument("case")
     p.add_argument("--dir", help="parent of the run directory (default $SOMAFOAM_RUN_DIR or ./runs)")
@@ -406,6 +511,7 @@ def main():
     p.add_argument("--in-place", action="store_true", help="run in the case directory itself")
     p.add_argument("--force", action="store_true", help="replace an existing run directory")
     p.add_argument("--dry-run", action="store_true", help="show the steps without running them")
+    p.add_argument("--setup", action="store_true", help="(case.yaml) write the case again before running")
 
     p = sub.add_parser("test", help="run the tests and report PASS/FAIL")
     p.add_argument("patterns", nargs="*")
@@ -438,8 +544,8 @@ def main():
     if not a.cmd:
         ap.print_help()
         return 0
-    return {"build": cmd_build, "list": cmd_list, "run": cmd_run, "test": cmd_test,
-            "clean": cmd_clean, "env": cmd_env}[a.cmd](a)
+    return {"build": cmd_build, "list": cmd_list, "run": cmd_run, "test": cmd_test, "setup": cmd_setup,
+            "new": cmd_new, "fix-mesh": cmd_fix_mesh, "clean": cmd_clean, "env": cmd_env}[a.cmd](a)
 
 
 if __name__ == "__main__":

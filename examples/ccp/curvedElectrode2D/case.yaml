@@ -1,0 +1,29 @@
+# Two-dimensional argon CCP at 1 Torr with a curved (needle) electrode, mesh from gmsh (needle.msh.gz,
+# 316125 cells, physical groups electrode, ground, symmetry, otherfaces). 150 V at 10 MHz.
+# Regression test (Allrun): the first 2.5e-8 s.
+profile: lowPressure
+mesh:
+  plasma: needle.msh.gz
+  patchTypes: {otherfaces: empty, symmetry: symmetryPlane}
+gas:
+  chemistry: argon
+  pressure: 1Torr
+  temperature: 300K
+  electronTemperature: 10000K
+  initial: {electron: 1e14, Arp1: 1e14, Arm: 1e15}
+patches:
+  electrode:
+    drive: {waveform: sine, amplitude: 150V, frequency: 10MHz, R: 0.0, C: 1e-6, Phi: uniform 0}
+    emission: {seec: 0.05, ionSeec: 0, workFunction: 5, fieldEnhancement: 55}
+  ground:
+    emission: {seec: 0.05, ionSeec: 0, workFunction: 5, fieldEnhancement: 55}
+run: {end: 20us, write: 1us, startFrom: latestTime}
+numerics: {dt: 5e-10, dtMin: 5e-10, dtMax: 5e-10, maxCo: 100}
+files:      # non-orthogonal corrections for the unstructured mesh
+  system/fvSchemes: fvSchemes.unstructured
+  system/fvSolution: fvSolution.unstructured
+foam:
+  constant/plasmaProperties/fluxScheme: null
+  0/p/internalField: uniform 133.3224
+  0/Ar/internalField: uniform 3.2203E22
+  constant/plasmaProperties/Arm/D: 4.7082e-05   # as the original example (the 100 Torr value)

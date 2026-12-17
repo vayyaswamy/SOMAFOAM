@@ -1,0 +1,27 @@
+# Argon CCP at 1 Torr: 2 cm gap, 100 V at 40 MHz, Scharfetter-Gummel fluxes.
+# Regression test (Allrun): the first 2e-8 s against reference/fields.json.
+profile: lowPressure
+geometry:
+  type: 1D
+  depth: 2mm
+  layers:
+    - {name: gap, material: plasma, thickness: 2cm, cells: 200}
+  ends: [electrode, ground]
+gas:
+  chemistry: argon
+  pressure: 1Torr
+  temperature: 300K
+  electronTemperature: 10000K
+  initial: {electron: 5e14, Arp1: 5e14, Arm: 1e15}
+patches:
+  electrode:
+    drive: {waveform: sine, amplitude: 100V, frequency: 40MHz}
+    emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
+    ionWall: zeroGradient
+  ground:
+    emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
+    ionWall: zeroGradient
+run: {end: 3us, write: 0.25us}
+foam:
+  0/Ar/internalField: uniform 3.2203E22     # the background density of the original example
+  0/p/internalField: uniform 133.3224

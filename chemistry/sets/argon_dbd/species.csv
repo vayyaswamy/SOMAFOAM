@@ -1,0 +1,5 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,mobility_table,source,notes
+electron,-1,0.000548,,solved,,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/plasmaDielectric/ArgonDBD,
+Arp1,1,39.9995,Ar:1,solved,,,tables/mu_Arp1.dat,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/plasmaDielectric/ArgonDBD,
+Arm,0,39.9995,Ar:1,solved,2.9504e-7,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/plasmaDielectric/ArgonDBD,
+Ar,0,40.0,Ar:1,background,,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/plasmaDielectric/ArgonDBD,

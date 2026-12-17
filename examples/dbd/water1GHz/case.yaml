@@ -1,0 +1,20 @@
+# Air DBD over water at 1 GHz with a constant gas power: 150 um gap over 1 mm water (eps_r 80, sigma 1e-4 S/m),
+# full dry-air O3/NOx chemistry, PI power control on the gas-side electrode, uptake of NO2, NO3, N2O5 and O3 at
+# the water surface, phase-resolved replay of the neutrals. The water surface emits no secondary electrons;
+# only the metal electrode does (gamma 0.05).
+geometry:
+  type: 1D
+  cell: 1um
+  wall: {first: 0.25um, growth: 1.1}
+  layers:
+    - {name: water, material: dielectric, epsr: 80, sigma: 1e-4, thickness: 1mm, cells: 60}
+    - {name: gap, material: plasma, thickness: 150um}
+  ends: [electrode, ground]
+gas: {chemistry: air_ozone_nox, pressure: 1atm, temperature: 300K}
+patches:
+  ground: {role: electrode, drive: {power: 1.5kW/m2, frequency: 1GHz, amplitude: 170V}, emission: {seec: 0.05}}
+  electrode: {role: ground}
+  water: {emission: {seec: 0}, uptake: default}
+run: {end: 20us, write: 2us}
+features:
+  replay: {startCycles: 400, stride: 1000}

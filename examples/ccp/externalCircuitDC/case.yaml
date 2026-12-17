@@ -1,0 +1,32 @@
+# DC glow in argon through a 200 kOhm ballast resistor: 400 V source ramped in 0.1 us, 2 cm gap, 1000 cells.
+# Electron transport from E/N tables (mu_electron_EON). Regression test (Allrun): the first 1e-7 s.
+profile: lowPressure
+geometry:
+  type: 1D
+  depth: 2cm
+  layers:
+    - {name: gap, material: plasma, thickness: 2cm, cells: 1000}
+  ends: [electrode, ground]
+gas:
+  chemistry: argon
+  pressure: 1Torr
+  temperature: 300K
+  electronTemperature: 10000K
+  initial: {electron: 1e14, Arp1: 1e14, Arm: 1e15}
+patches:
+  electrode:
+    drive: {waveform: dc, amplitude: 400V, frequency: 40MHz, circuit: {R: 200kOhm}, rampTime: 1e-7, Phi: uniform 0.0}
+    emission: {seec: 0.1, ionSeec: 0, workFunction: 5, fieldEnhancement: 55}
+  ground:
+    emission: {seec: 0.1, ionSeec: 0, workFunction: 5, fieldEnhancement: 55}
+run: {end: 0.5ms, write: 10us, startFrom: latestTime}
+numerics: {dt: 5e-10, dtMin: 5e-10, dtMax: 5e-10}
+output: {average: [Te, N_electron, Phi]}
+files:
+  constant/mu_electron: mu_electron_EON
+foam:
+  constant/plasmaProperties/electron/diffusionModel: einsteinRelation
+  constant/plasmaProperties/electron/mobilityModel: EON
+  constant/plasmaProperties/fluxScheme: null
+  0/p/internalField: uniform 13332.24
+  0/Ar/internalField: uniform 3.2203E22

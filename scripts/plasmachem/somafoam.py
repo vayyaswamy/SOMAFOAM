@@ -147,7 +147,7 @@ def write(case, cs, p=ATM, Tg=None, fractions=None, init=None, init_default=1e4,
         kind, r, pr, A, b, C, folded = rate_terms(cs, x, N, Nbg, Tg, p, fold_all)
         n = len(r); Af = A*K**(n - 1)*300.0**(-b)
         extra = "\n    (%.8g)" % (x.energy_loss*QE) if kind == "electronImpactInelasticArrheniusReaction" else ""
-        out.append("    // %s %s%s\n    %s\n    %s\n    (%.6g %.6g %.6g)%s\n" % (
+        out.append("    // %s %s%s\n    %s\n    %s\n    (%.10g %.6g %.6g)%s\n" % (
             x.id, x.source[:60], ("; folded " + ", ".join(folded)) if folded else "", kind, _fmt(r, pr), Af, b, C, extra))
         used.update(r + pr)
     used.discard("M")
@@ -170,10 +170,15 @@ def write(case, cs, p=ATM, Tg=None, fractions=None, init=None, init_default=1e4,
         for i in o:
             if not keep or te[i] > te[keep[-1]]*(1 + 1e-9): keep.append(i)
         for name, col in (("mu_electron", 2), ("D_electron", 3)):
+            if not np.all(np.isfinite(e[keep, col])):
+                notes.append("WARNING %s not written: the set has no complete table (electron diffusion from the Einstein relation)" % name)
+                if os.path.exists(c("constant", name)): os.remove(c("constant", name))
+                continue
             open(c("constant", name), "w").write("(\n" + "".join("%.9g %.8g\n" % (te[i], e[i, col]) for i in keep) + ")\n")
     # ---- thermoProperties
     T = c("constant", "thermoProperties")
-    t = open(T).read() if os.path.exists(T) else HEADER % "thermoProperties" + "(\n)\n"
+    # a bare list: the solver reads it without a FoamFile header
+    t = open(T).read() if os.path.exists(T) else "// SOMAFOAM species thermo data written by scripts/plasmachem\n(\n)\n"
     m = re.search(r"\n\s*\w+ \w+ 1 [\d.eE+-]+\n((?:[ \t]+[^\n]*\n){2})", t); coef = m.group(1) if m else THERMO
     i0 = t.index("(") + 1; i1 = t.rindex(")")
     t = t[:i0] + "\n" + "".join("%s %s 1 %g\n%s" % (s, s, cs.species[s].mass, coef) for s in species) + t[i1:]
@@ -209,11 +214,11 @@ def write(case, cs, p=ATM, Tg=None, fractions=None, init=None, init_default=1e4,
                        "transportModel driftDiffusion; }\n" % (s, dm, sp.charge))
         elif sp.charge:
             if not sp.mu: notes.append("WARNING %s: no mobility in species.csv, mu 0 written (0D use only)" % s)
-            blocks += ("%s { diffusionModel einsteinRelation; mobilityModel constant; mu %.4g; charge %2d; speciesSolution true; "
+            blocks += ("%s { diffusionModel einsteinRelation; mobilityModel constant; mu %.6g; charge %2d; speciesSolution true; "
                        "transportModel driftDiffusion; }\n" % (s, sp.mu*mud/N, sp.charge))
         else:
             if not sp.D: notes.append("WARNING %s: no diffusion coefficient in species.csv, D 0 written (0D use only)" % s)
-            blocks += "%s { diffusionModel constant; D %.4g; speciesSolution true; }\n" % (s, sp.D*Dd/N)
+            blocks += "%s { diffusionModel constant; D %.6g; speciesSolution true; }\n" % (s, sp.D*Dd/N)
     bl = "".join(l for l in blocks.splitlines(True) if "speciesSolution false" not in l) + \
         "".join(l for l in blocks.splitlines(True) if "speciesSolution false" in l)
     k = q.index("energyModel"); q = q[:k] + bl + "\n" + q[k:]
