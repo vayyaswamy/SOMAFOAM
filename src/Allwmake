@@ -48,4 +48,12 @@ wmake libso equationReader
 
 plasmaCookBook/Allwmake
 wmake libso dbdPIElectrode
+
+# optional PETSc linear solver (solver petsc; in fvSolution), when PETSC_DIR is set
+if [ -n "$PETSC_DIR" ] && [ -f "$PETSC_DIR/include/petscksp.h" ]
+then
+    wmake libso petscSolver
+else
+    echo "petscSolver not built: set PETSC_DIR to a PETSc built with the same MPI"
+fi
 # ----------------------------------------------------------------- end-of-file

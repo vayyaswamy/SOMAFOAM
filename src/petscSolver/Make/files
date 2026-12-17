@@ -1,0 +1,3 @@
+petscSolver.C
+
+LIB = $(FOAM_LIBBIN)/libsomaPetsc

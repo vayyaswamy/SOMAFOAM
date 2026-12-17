@@ -184,6 +184,15 @@ the set power; the coil is not meshed (its current is spread over the em cells b
       outerIterations: 50
       chargedSpeciesTolerance: 1e-6
       densityFloor: 1e4
+      petsc: true                 # the potential with the PETSc solver (libsomaPetsc), or a list: [Phi, Te]
+      petscOptions: {ksp: cg, pc: hypre, options: "-pc_hypre_boomeramg_strong_threshold 0.5", reusePreconditioner: false}
+
+`petsc` hands the linear solves of the listed fields to PETSc (`solver petsc;` in fvSolution, with the tolerance,
+relTol and maxIter of the field's own entry), which needs SOMAFOAM built with `PETSC_DIR` set (the Pinnacles site
+file sets it). The defaults are CG for symmetric and BiCGStab for asymmetric matrices, each with hypre BoomerAMG.
+Processor and cyclic interfaces are supported; the potential of a case with dielectrics is a coupled solve over the
+regions and stays with the built-in solvers. Any PETSc option can also be given in `PETSC_OPTIONS`, with the field
+name as prefix for one field, for example `-Phi_ksp_monitor`.
 
 ## features
 

@@ -952,6 +952,60 @@ mergePatchPairs ();""" % L)
             e["backgroundGas"] = self.background[0]
         self.write_dict("constant/plasmaProperties", pp)
 
+    def apply_petsc(self):
+        """Last pass (after files: and foam:): the PETSc solver for the fields of numerics: petsc, built on each
+        field's own entry (or the pattern entry that matches it) for tolerance, relTol, maxIter and minIter."""
+        fields = self.petsc_fields()
+        if not fields:
+            return
+        fs = fd.read(self.c("system", "fvSolution"))
+        sol = fs.sub("solvers")
+        opts = (self.cfg.get("numerics") or {}).get("petscOptions") or {}
+        for f in fields:
+            base = sol.get(f)
+            if not isinstance(base, fd.FoamDict):
+                for k, v in sol.items():
+                    if isinstance(v, fd.FoamDict) and k.startswith('"') and re.fullmatch(k.strip('"'), f):
+                        base = v
+                        break
+            e = fd.FoamDict()
+            e["solver"] = "petsc"
+            for k in ("tolerance", "relTol", "maxIter", "minIter"):
+                if isinstance(base, fd.FoamDict) and base.get(k) is not None:
+                    e[k] = base.get(k)
+            if e.get("maxIter") is None:
+                e["maxIter"] = "1000"
+            for k in ("ksp", "pc", "hypre", "options", "reusePreconditioner"):
+                if opts.get(k) is not None:
+                    v = opts[k]
+                    e[k] = '"%s"' % v if k == "options" else ("yes" if v else "no") if isinstance(v, bool) else v
+            sol[f] = e
+        fd.write(self.c("system", "fvSolution"), fs, obj="fvSolution")
+        cd = fd.read(self.c("system", "controlDict"))
+        libs = cd.get("libs") or "( )"
+        if "libsomaPetsc.so" not in libs:
+            cd["libs"] = libs.rstrip().rstrip(")").rstrip() + ' "libsomaPetsc.so" )'
+        fd.write(self.c("system", "controlDict"), cd, obj="controlDict")
+        with open(self.c("CASE_INFO"), "a") as fh:
+            fh.write("PETSc linear solver (libsomaPetsc) for %s\n" % ", ".join(fields))
+
+    def petsc_fields(self):
+        """Fields solved with the PETSc solver: numerics: petsc: true (the potential) or a list of fields. The
+        coupled potential of a case with dielectrics (Phi_Phi...) is a multi-region solve that stays built-in."""
+        v = (self.cfg.get("numerics") or {}).get("petsc")
+        if not v:
+            return []
+        if v is True:
+            if self.dshape:
+                raise CaseError("numerics: petsc: true selects the potential, which a case with dielectrics solves "
+                                "coupled with them (built-in solver only); give a list of other fields, e.g. [Te]")
+            return ["Phi"]
+        f = [v] if isinstance(v, str) else list(v)
+        if self.dshape and "Phi" in f:
+            raise CaseError("numerics: petsc: Phi of a case with dielectrics is a coupled multi-region solve that "
+                            "stays with the built-in solvers")
+        return f
+
     def photoionization(self):
         return self.kind != "0D" and (self.cfg.get("models") or {}).get("photoionization", self.P["photoionization"])
 
@@ -1094,6 +1148,7 @@ mergePatchPairs ();""" % L)
         self.dictionaries()
         self.files()
         self.overrides()
+        self.apply_petsc()
         if self.cfg.get("_file") and os.path.abspath(os.path.dirname(self.cfg["_file"])) != self.out:
             shutil.copy2(self.cfg["_file"], self.c("case.yaml"))
         with open(self.c("CASE_INFO"), "a") as f:
