@@ -318,7 +318,7 @@ case/
 \section{Your first CCP, step by step}
 
 \begin{frame}{The example: 1~Torr argon CCP}
-  \kw{examples/plasma/1TorrArgonPlasma/scharfetterGummel}
+  \kw{examples/ccp/argon1Torr/case.yaml}
   \vspace{0.5em}
   \begin{center}
   \begin{tabular}{ll}
@@ -337,14 +337,14 @@ case/
 \begin{frame}[fragile]{Step 1: run it}
   With the \kw{somafoam} command (it copies the case, makes the mesh and runs):
   \begin{lstlisting}
-scripts/somafoam run plasma/1TorrArgonPlasma/scharfetterGummel --steps --tag first
+scripts/somafoam run ccp/argon1Torr --tag first
   \end{lstlisting}
   or by hand in a copy of the case:
   \begin{lstlisting}
 source etc/bashrc                      # SOMAFOAM environment
-cp -r examples/plasma/1TorrArgonPlasma/scharfetterGummel ~/myCCP
-cd ~/myCCP
-blockMesh > log.blockMesh              # mesh from constant/polyMesh/blockMeshDict
+scripts/somafoam setup examples/ccp/argon1Torr/case.yaml --out ~/myCCP
+cd ~/myCCP                             # the case written from case.yaml
+./Allmesh                              # mesh (blockMesh)
 somaFoam  > log.somaFoam 2>&1          # the solver; run from inside the case
   \end{lstlisting}
   \small Always start \kw{somaFoam} from inside the case directory: it reads the tables
@@ -498,20 +498,17 @@ fields    { electron "profile"; Arp1 "profile"; }
 \end{frame}
 
 \begin{frame}[fragile]{Parameter studies}
-  A script that makes one case per pressure from the example:
+  One case per pressure: copy the case file and change one line.
   \begin{lstlisting}
 for mT in 250 500 1000; do
-  dir=runs/p_$mT; cp -r examples/plasma/1TorrArgonPlasma/scharfetterGummel $dir
-  p=$(python3 -c "print($mT*1e-3*133.3224)")
-  N=$(python3 -c "print('%.4e' % ($mT*1e-3*133.3224/(1.380649e-23*300)))")
-  sed -i "s/^internalField .*/internalField   uniform $p;/" $dir/0/p
-  sed -i "s/^internalField .*/internalField   uniform $N;/" $dir/0/Ar
-  # the metastable D of 4.7082e-3 m2/s is for 1 Torr
-  D=$(python3 -c "print(4.7082e-3*1000/$mT)")
-  sed -i "s/^\(\s*D\s*\)4.7082e-3;/\1$D;/" $dir/constant/plasmaProperties
-  scripts/somafoam submit run $dir --steps --in-place
+  mkdir -p runs/p_$mT
+  sed "s/pressure: 1Torr/pressure: ${mT}mTorr/" \
+      examples/ccp/argon1Torr/case.yaml > runs/p_$mT/case.yaml
+  scripts/somafoam submit run runs/p_$mT/case.yaml
 done
   \end{lstlisting}
+  \small The background density, the transport coefficients and the rates follow the
+  pressure; nothing else in the case has to be changed by hand.
   \small On a cluster, long runs are faster on the local disk of the node: the solver
   writes its log at every step (see the user guide).
 \end{frame}

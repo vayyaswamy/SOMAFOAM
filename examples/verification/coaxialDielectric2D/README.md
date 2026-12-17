@@ -10,7 +10,7 @@ is no space charge, and the exact potential is logarithmic in each region,
 with the charge per length q = 2 pi V0/(ln(b/a)/eps_d + ln(c/b)/eps)
 (`verify.py`). `makeCase.py` writes the two block meshes with arc edges,
 which match on the interface, and the boundary conditions, starting from
-`plasmaDielectric/ArgonDBD`; `dielectricCentres` writes the cell centres of
+`dbd/argonTwoBarriers` (formerly plasmaDielectric/ArgonDBD); `dielectricCentres` writes the cell centres of
 the dielectric region.
 
 `./Allrun` runs 10, 20 and 40 cells along the arc (with 5, 10 and 20 radial

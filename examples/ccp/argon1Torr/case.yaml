@@ -22,6 +22,3 @@ patches:
     emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
     ionWall: zeroGradient
 run: {end: 3us, write: 0.25us}
-foam:
-  0/Ar/internalField: uniform 3.2203E22     # the background density of the original example
-  0/p/internalField: uniform 133.3224

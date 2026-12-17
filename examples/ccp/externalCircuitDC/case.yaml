@@ -24,9 +24,7 @@ numerics: {dt: 5e-10, dtMin: 5e-10, dtMax: 5e-10}
 output: {average: [Te, N_electron, Phi]}
 files:
   constant/mu_electron: mu_electron_EON
-foam:
+models: {flux: fvSchemes}
+foam:                      # electron mobility from the E/N table above, diffusion from the Einstein relation
   constant/plasmaProperties/electron/diffusionModel: einsteinRelation
   constant/plasmaProperties/electron/mobilityModel: EON
-  constant/plasmaProperties/fluxScheme: null
-  0/p/internalField: uniform 13332.24
-  0/Ar/internalField: uniform 3.2203E22

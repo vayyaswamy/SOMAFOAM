@@ -29,5 +29,5 @@ order 1.03).
 The pressure in `0/p` must be consistent with the gas density in `0/Ar`: the
 chemistry forms the concentrations from the gas density of the
 thermophysical model, which follows from the pressure. The first set-up of
-this case took the pressure of 100 Torr from `plasma/ExternalCircuitDC`, whose
+this case took the pressure of 100 Torr from `ccp/externalCircuitDC`, whose
 `0/Ar` holds the density of 1 Torr, and ionized 100 times too fast.

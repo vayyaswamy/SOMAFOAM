@@ -22,7 +22,4 @@ patches:
     emission: {seec: 0.05, workFunction: 5, fieldEnhancement: 55}
     ionWall: zeroGradient
 run: {end: 10us, write: 0.1us}
-foam:
-  0/Ar/internalField: uniform 3.2203E24
-  0/p/internalField: uniform 13332.24
-  constant/plasmaProperties/fluxScheme: null   # the original example uses the default flux scheme
+models: {flux: fvSchemes}       # convection and Laplacian schemes of system/fvSchemes instead of Scharfetter-Gummel

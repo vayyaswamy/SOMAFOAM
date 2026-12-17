@@ -22,8 +22,4 @@ numerics: {dt: 5e-10, dtMin: 5e-10, dtMax: 5e-10, maxCo: 100}
 files:      # non-orthogonal corrections for the unstructured mesh
   system/fvSchemes: fvSchemes.unstructured
   system/fvSolution: fvSolution.unstructured
-foam:
-  constant/plasmaProperties/fluxScheme: null
-  0/p/internalField: uniform 133.3224
-  0/Ar/internalField: uniform 3.2203E22
-  constant/plasmaProperties/Arm/D: 4.7082e-05   # as the original example (the 100 Torr value)
+models: {flux: fvSchemes}
