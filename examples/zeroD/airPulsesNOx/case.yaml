@@ -1,0 +1,10 @@
+# Dry air at 1 atm and 300 K in a closed volume, driven by triangular power pulses of 10 ns base width at 1 kHz with
+# 100 J/m3 per pulse (0.1 W/cm3 on average, 100 J/L after the 1000 pulses of the run). The full O3/NOx chemistry of
+# the 1D DBD examples gives O, O3, NO, NO2, N2O, NO3 and N2O5 against time and specific energy; the history of every
+# species is written to cellProbe/0/<field>.
+geometry: {type: 0D, gap: 1mm, area: 1cm2}
+gas: {chemistry: air_ozone_nox, pressure: 1atm, temperature: 300K}
+drive:
+  pulses: {frequency: 1kHz, energy: 100J/m3, width: 10ns}
+run: {end: 1000 cycles, write: 100 cycles}
+output: {probeEvery: 5}

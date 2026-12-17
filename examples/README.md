@@ -51,7 +51,7 @@ Release tag `v2.0.0`. Entries marked *planned* are being added for the release.
 
 ## Case files
 
-The examples in `ccp/`, `dbd/` and `icp/` are written as one case file each, `case.yaml`
+The examples in `ccp/`, `dbd/`, `icp/` and `zeroD/airPulsesNOx` are written as one case file each, `case.yaml`
 (see [`scripts/somacase/README.md`](../scripts/somacase/README.md)); `somafoam run <dir>/case.yaml`
 writes the case and runs it. They are also regression tests: their `Allrun` writes the case in
 `runs/r`, runs the first steps and compares the potential, the electron density and Te with
@@ -67,6 +67,9 @@ references after an intended change of the results.
 | `dbd/argonTwoBarriers` | 1D argon DBD between two dielectric layers, 76 Torr | replaces `plasmaDielectric/ArgonDBD` (its own chemistry is in the database as `argon_dbd`); written with the standard low-pressure numerics, so it has a new reference |
 | `dbd/water1GHz` | air DBD over water, 1 GHz, PI power control, uptake at the water, replay | the dbdkit preset `water_1GHz`, with no secondary emission from the water |
 | `dbd/ozoneQuartz30kHz` | quartz-barrier air DBD for ozone, 30 kHz, replay | the dbdkit preset `ozone_quartz_kHz` |
+| `dbd/waterQuartzDeionized` | air DBD over 1 mm of deionized water (1e-4 S/m) on a 100 um quartz plate, 0.5 mm gap, 4 kV at 25 kHz, uptake at the water, replay | new; the quartz and the water are one dielectric region with epsilon and sigma per cell |
+| `dbd/waterQuartzTap` | the same with tap water (1e-2 S/m) | new |
+| `zeroD/airPulsesNOx` | dry air in a closed volume, 10 ns triangular pulses of 100 J/m3 at 1 kHz, O3/NOx chemistry | new; the regression compares the electron density, Te, O3, NO and NO2 after 5 pulses |
 | `icp/planarCoilArgon` | axisymmetric argon ICP, planar coil above a quartz window, 30 W | replaces `icp/planarCoilArgon/makeCase.py` (its Maxwellian rate option is not carried over) |
 
 The case writer was checked against the cases it replaces, first dictionary by dictionary and then

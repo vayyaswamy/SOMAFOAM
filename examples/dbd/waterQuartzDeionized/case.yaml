@@ -1,0 +1,23 @@
+# Air DBD over a water layer that lies on a thin quartz plate: powered electrode / 100 um quartz (eps_r 3.8) /
+# 1 mm deionized water (eps_r 80, sigma 1e-4 S/m, charge relaxation time 7 us) / 0.5 mm air / grounded metal
+# electrode, 4 kV at 25 kHz. The quartz and the water form one dielectric region with epsilon and sigma per cell.
+# Full dry-air O3/NOx chemistry, uptake of NO2, NO3, N2O5 and O3 at the water surface, which emits no secondary
+# electrons (only the metal electrode does, gamma 0.05), and replay of the neutrals after 3 resolved cycles.
+# dbd/waterQuartzTap is the same case with tap water (1e-2 S/m).
+geometry:
+  type: 1D
+  cell: 1um
+  wall: {first: 0.25um, growth: 1.1}
+  layers:
+    - {name: quartz, material: dielectric, epsr: 3.8, thickness: 100um, cells: 20}
+    - {name: water, material: dielectric, epsr: 80, sigma: 1e-4, thickness: 1mm, cells: 60}
+    - {name: gap, material: plasma, thickness: 0.5mm}
+  ends: [electrode, ground]
+gas: {chemistry: air_ozone_nox, pressure: 1atm, temperature: 300K}
+patches:
+  electrode: {drive: {waveform: sine, amplitude: 4kV, frequency: 25kHz}}
+  ground: {role: ground, emission: {seec: 0.05}}
+  water: {emission: {seec: 0}, uptake: default}
+run: {end: 400 cycles, write: 20 cycles}
+features:
+  replay: {startCycles: 3, stride: 1}

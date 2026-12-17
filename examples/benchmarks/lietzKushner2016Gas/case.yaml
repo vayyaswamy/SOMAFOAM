@@ -1,0 +1,20 @@
+# Gas phase of the base case of Lietz and Kushner (2016), J. Phys. D 49 425204: humid air (N2/O2/H2O 76.6/20.3/3.5,
+# normalised, CO2 left out) at 1 atm and 300 K over a 1 cm2 x 2 mm gap, 10 ns triangular pulses at 500 Hz, 5000 pulses
+# (10 s), electron density kept at least 1e8 cm-3. The pulse energy at their 10 kV is not published; 213.3 J/m3 per
+# pulse is the linear interpolation between their 0.8 J/cm3 (8 kV) and 1.6 J/cm3 (14 kV) in 5000 pulses. Their
+# 1680-reaction mechanism is not published either; the humid-air set of the database (fallback variant, analytic
+# e + H2O rates) is used. There is no liquid here, so the soluble species (H2O2, HNO3, HO2NO2) are not lost to it.
+# compare.py checks O3, NO2 and HNO2 at 10 s against the densities stated in the paper's text.
+geometry: {type: 0D, gap: 2mm, area: 1cm2}
+gas:
+  chemistry: humid_air_nfix
+  variant: fallback
+  pressure: 1atm
+  temperature: 300K
+  composition: {N2: 0.7629, O2: 0.2022, H2O: 0.0349}
+drive:
+  pulses: {frequency: 500Hz, energy: 213.3J/m3, width: 10ns}
+  seed: 1e14
+  seedIon: N2p
+run: {end: 5000 cycles, write: 500 cycles}
+output: {probeEvery: 20}
