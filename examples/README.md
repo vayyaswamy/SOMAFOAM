@@ -60,19 +60,25 @@ references after an intended change of the results.
 
 | Example | Case | Notes |
 |---|---|---|
-| `ccp/argon1Torr` | 1D argon CCP, 1 Torr, 40 MHz, Scharfetter-Gummel fluxes | the former `plasma/1TorrArgonPlasma/scharfetterGummel`; the written case gives the same fields (2e-7) and passes its old reference |
+| `ccp/argon1Torr` | 1D argon CCP, 1 Torr, 40 MHz, Scharfetter-Gummel fluxes | the former `plasma/1TorrArgonPlasma/scharfetterGummel` |
 | `ccp/argon100Torr` | 1D argon CCP, 100 Torr, 40 MHz with bias, default fluxes | the former `plasma/100TorrArgonPlasma` |
-| `ccp/externalCircuitDC` | DC glow behind a 200 kOhm resistor, electron transport from E/N tables | the former `plasma/ExternalCircuitDC`; same fields (1e-7), passes its old reference |
-| `ccp/curvedElectrode2D` | 2D argon CCP with a needle electrode, gmsh mesh (316k cells) | the former `plasma/2DCurvedElectrodeReactor`; a mesh given by the user |
+| `ccp/externalCircuitDC` | DC glow behind a 200 kOhm resistor, electron transport from E/N tables | the former `plasma/ExternalCircuitDC` |
+| `ccp/curvedElectrode2D` | 2D argon CCP with a needle electrode, gmsh mesh (316k cells) | the former `plasma/2DCurvedElectrodeReactor`; a gmsh mesh given by the user, its symmetry patch now typed `symmetryPlane` |
 | `dbd/argonTwoBarriers` | 1D argon DBD between two dielectric layers, 76 Torr | replaces `plasmaDielectric/ArgonDBD` (its own chemistry is in the database as `argon_dbd`); written with the standard low-pressure numerics, so it has a new reference |
 | `dbd/water1GHz` | air DBD over water, 1 GHz, PI power control, uptake at the water, replay | the dbdkit preset `water_1GHz`, with no secondary emission from the water |
 | `dbd/ozoneQuartz30kHz` | quartz-barrier air DBD for ozone, 30 kHz, replay | the dbdkit preset `ozone_quartz_kHz` |
 | `icp/planarCoilArgon` | axisymmetric argon ICP, planar coil above a quartz window, 30 W | replaces `icp/planarCoilArgon/makeCase.py` (its Maxwellian rate option is not carried over) |
 
-The case writer was checked against the cases it replaces dictionary by dictionary. The
-differences are the names of the rate-table files, the precision of a few printed numbers, the
-energy-loss rows R024 to R026 of the air chemistry (taken as the database states them), unused
-entries (`work_function` without field emission), and the decomposition, which is serial.
+The case writer was checked against the cases it replaces, first dictionary by dictionary and then
+by running both on Pinnacles with the merged somaFoam. With the inputs of the originals (set
+through `foam` overrides), the one-dimensional argon cases gave the same fields to 6e-8 to 2e-7 and
+passed their stored references; the dictionaries differ only in the names of the rate-table files,
+the precision of a few printed numbers, unused entries (`work_function` without field emission)
+and the decomposition. For the air DBD presets of dbdkit the further differences are the
+energy-loss rows R024 to R026 of the air chemistry, which the database takes as stated. The
+shipped case files leave out those overrides, because the originals had inconsistent inputs
+(a 100 Torr pressure field with a 1 Torr argon density, a 100 Torr metastable diffusion
+coefficient at 1 Torr), so every reference was written again from the case file.
 
 The remaining feature examples (`plasma/2DAdaptiveMeshArgon`, `plasma/HeliumIonDistribution`,
 `dielectricCases/sinusoidal-helium`) are complete case directories that run as before with
