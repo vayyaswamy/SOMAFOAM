@@ -223,6 +223,32 @@ class rfPowerElectrode
             //- Time index of the last update of the sums
             label curTimeIndex_;
 
+        // Log-space PI controller (tracking pi)
+
+            //- Plant memory a: 0 static, 1 integrating
+            scalar piMemory_;
+            //- Prior one-update sensitivity b0 = d ln P/d ln A
+            scalar piSensitivity_;
+            //- Closed-loop double pole p
+            scalar piPole_;
+            //- Forgetting factor of the sensitivity estimate (0 = off)
+            scalar piForgetting_;
+            //- Bounds of the sensitivity estimate
+            scalar piSensitivityMin_;
+            scalar piSensitivityMax_;
+            //- Below this fraction of the target the period counts as
+            //  without discharge and the voltage is raised by maxChange
+            scalar piBreakdownFraction_;
+            //- State
+            label piCount_;
+            scalar piLnP_;
+            scalar piDLnP_;
+            scalar piDu_;
+            scalar piError_;
+            scalar piNum_;
+            scalar piDen_;
+            scalar piB_;
+
 
     // Private member functions
 
@@ -245,6 +271,9 @@ class rfPowerElectrode
 
         //- Factor for the amplitude from a target and a measured power
         scalar correction(const scalar target, const scalar measured) const;
+
+        //- Log-space PI step for a measured and a target power
+        scalar piStep(const scalar target, const scalar measured);
 
 
 public:

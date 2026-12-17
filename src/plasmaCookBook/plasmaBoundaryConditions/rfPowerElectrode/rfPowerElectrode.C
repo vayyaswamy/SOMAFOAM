@@ -64,7 +64,22 @@ Foam::rfPowerElectrode::rfPowerElectrode
     lastPower_(0),
     learningRelaxation_(0.8),
     gainRelaxation_(0.1),
-    curTimeIndex_(-1)
+    curTimeIndex_(-1),
+    piMemory_(1),
+    piSensitivity_(10),
+    piPole_(0.6),
+    piForgetting_(0.8),
+    piSensitivityMin_(0.5),
+    piSensitivityMax_(100),
+    piBreakdownFraction_(1e-9),
+    piCount_(0),
+    piLnP_(0),
+    piDLnP_(0),
+    piDu_(0),
+    piError_(0),
+    piNum_(0),
+    piDen_(0),
+    piB_(10)
 {}
 
 
@@ -114,7 +129,25 @@ Foam::rfPowerElectrode::rfPowerElectrode
     lastPower_(0),
     learningRelaxation_(dict.lookupOrDefault<scalar>("learningRelaxation", 0.8)),
     gainRelaxation_(dict.lookupOrDefault<scalar>("gainRelaxation", 0.1)),
-    curTimeIndex_(-1)
+    curTimeIndex_(-1),
+    piMemory_(dict.lookupOrDefault<scalar>("plantMemory", 1)),
+    piSensitivity_(dict.lookupOrDefault<scalar>("sensitivity", 10)),
+    piPole_(dict.lookupOrDefault<scalar>("pole", 0.6)),
+    piForgetting_(dict.lookupOrDefault<scalar>("forgetting", 0.8)),
+    piSensitivityMin_(dict.lookupOrDefault<scalar>("sensitivityMin", 0.5)),
+    piSensitivityMax_(dict.lookupOrDefault<scalar>("sensitivityMax", 100)),
+    piBreakdownFraction_
+    (
+        dict.lookupOrDefault<scalar>("breakdownFraction", 1e-9)
+    ),
+    piCount_(dict.lookupOrDefault<label>("piCount", 0)),
+    piLnP_(dict.lookupOrDefault<scalar>("piLnP", 0)),
+    piDLnP_(dict.lookupOrDefault<scalar>("piDLnP", 0)),
+    piDu_(dict.lookupOrDefault<scalar>("piDu", 0)),
+    piError_(dict.lookupOrDefault<scalar>("piError", 0)),
+    piNum_(dict.lookupOrDefault<scalar>("piNum", 0)),
+    piDen_(dict.lookupOrDefault<scalar>("piDen", 0)),
+    piB_(dict.lookupOrDefault<scalar>("piSensitivity", piSensitivity_))
 {
     if (dict.found("powerTable"))
     {
@@ -161,7 +194,10 @@ Foam::rfPowerElectrode::rfPowerElectrode
 
     if
     (
-        (tracking_ != "feedback" && tracking_ != "learning")
+        (
+            tracking_ != "feedback" && tracking_ != "learning"
+         && tracking_ != "pi"
+        )
      || (
             tracking_ == "learning"
          && (
@@ -177,8 +213,8 @@ Foam::rfPowerElectrode::rfPowerElectrode
         (
             "rfPowerElectrode::rfPowerElectrode(...)",
             dict
-        )   << "Need power > 0 or a powerTable; tracking must be feedback"
-            << " or learning, and learning needs a powerTable that starts"
+        )   << "Need power > 0 or a powerTable; tracking must be feedback,"
+            << " learning or pi, and learning needs a powerTable that starts"
             << " at time 0, with powerRepeat yes"
             << exit(FatalIOError);
     }
@@ -235,6 +271,25 @@ Foam::rfPowerElectrode::rfPowerElectrode
             dict
         )   << "Need 0 < learningRelaxation <= 1 and"
             << " 0 <= gainRelaxation <= 1" << exit(FatalIOError);
+    }
+
+    if
+    (
+        piMemory_ < 0 || piMemory_ > 1
+     || piPole_ < 0 || piPole_ >= 1
+     || piForgetting_ < 0 || piForgetting_ >= 1
+     || piSensitivityMin_ <= 0 || piSensitivityMax_ < piSensitivityMin_
+     || piSensitivity_ < piSensitivityMin_ || piSensitivity_ > piSensitivityMax_
+    )
+    {
+        FatalIOErrorIn
+        (
+            "rfPowerElectrode::rfPowerElectrode(...)",
+            dict
+        )   << "Need 0 <= plantMemory <= 1, 0 <= pole < 1,"
+            << " 0 <= forgetting < 1 and"
+            << " 0 < sensitivityMin <= sensitivity <= sensitivityMax"
+            << exit(FatalIOError);
     }
 
     if
@@ -346,7 +401,22 @@ Foam::rfPowerElectrode::rfPowerElectrode
     lastPower_(ptf.lastPower_),
     learningRelaxation_(ptf.learningRelaxation_),
     gainRelaxation_(ptf.gainRelaxation_),
-    curTimeIndex_(ptf.curTimeIndex_)
+    curTimeIndex_(ptf.curTimeIndex_),
+    piMemory_(ptf.piMemory_),
+    piSensitivity_(ptf.piSensitivity_),
+    piPole_(ptf.piPole_),
+    piForgetting_(ptf.piForgetting_),
+    piSensitivityMin_(ptf.piSensitivityMin_),
+    piSensitivityMax_(ptf.piSensitivityMax_),
+    piBreakdownFraction_(ptf.piBreakdownFraction_),
+    piCount_(ptf.piCount_),
+    piLnP_(ptf.piLnP_),
+    piDLnP_(ptf.piDLnP_),
+    piDu_(ptf.piDu_),
+    piError_(ptf.piError_),
+    piNum_(ptf.piNum_),
+    piDen_(ptf.piDen_),
+    piB_(ptf.piB_)
 {}
 
 
@@ -391,7 +461,22 @@ Foam::rfPowerElectrode::rfPowerElectrode(const rfPowerElectrode& ptf)
     lastPower_(ptf.lastPower_),
     learningRelaxation_(ptf.learningRelaxation_),
     gainRelaxation_(ptf.gainRelaxation_),
-    curTimeIndex_(ptf.curTimeIndex_)
+    curTimeIndex_(ptf.curTimeIndex_),
+    piMemory_(ptf.piMemory_),
+    piSensitivity_(ptf.piSensitivity_),
+    piPole_(ptf.piPole_),
+    piForgetting_(ptf.piForgetting_),
+    piSensitivityMin_(ptf.piSensitivityMin_),
+    piSensitivityMax_(ptf.piSensitivityMax_),
+    piBreakdownFraction_(ptf.piBreakdownFraction_),
+    piCount_(ptf.piCount_),
+    piLnP_(ptf.piLnP_),
+    piDLnP_(ptf.piDLnP_),
+    piDu_(ptf.piDu_),
+    piError_(ptf.piError_),
+    piNum_(ptf.piNum_),
+    piDen_(ptf.piDen_),
+    piB_(ptf.piB_)
 {}
 
 
@@ -440,7 +525,22 @@ Foam::rfPowerElectrode::rfPowerElectrode
     lastPower_(ptf.lastPower_),
     learningRelaxation_(ptf.learningRelaxation_),
     gainRelaxation_(ptf.gainRelaxation_),
-    curTimeIndex_(ptf.curTimeIndex_)
+    curTimeIndex_(ptf.curTimeIndex_),
+    piMemory_(ptf.piMemory_),
+    piSensitivity_(ptf.piSensitivity_),
+    piPole_(ptf.piPole_),
+    piForgetting_(ptf.piForgetting_),
+    piSensitivityMin_(ptf.piSensitivityMin_),
+    piSensitivityMax_(ptf.piSensitivityMax_),
+    piBreakdownFraction_(ptf.piBreakdownFraction_),
+    piCount_(ptf.piCount_),
+    piLnP_(ptf.piLnP_),
+    piDLnP_(ptf.piDLnP_),
+    piDu_(ptf.piDu_),
+    piError_(ptf.piError_),
+    piNum_(ptf.piNum_),
+    piDen_(ptf.piDen_),
+    piB_(ptf.piB_)
 {}
 
 
@@ -612,7 +712,16 @@ void Foam::rfPowerElectrode::advance()
 
         if (updatePeriods_ >= updateCycles_)
         {
-            if (derivativeGain_ <= 0)
+            if (tracking_ == "pi")
+            {
+                amplitude_ *=
+                    piStep
+                    (
+                        updateTarget_/updateTime_,
+                        updateEnergy_/updateTime_
+                    );
+            }
+            else if (derivativeGain_ <= 0)
             {
                 amplitude_ *=
                     correction
@@ -622,7 +731,7 @@ void Foam::rfPowerElectrode::advance()
                     );
             }
 
-            if (derivativeGain_ > 0)
+            if (tracking_ != "pi" && derivativeGain_ > 0)
             {
                 const scalar P = updateEnergy_/updateTime_;
 
@@ -656,6 +765,12 @@ void Foam::rfPowerElectrode::advance()
             amplitude_ *= Foam::sqrt(targetNext/targetDone);
         }
 
+        if (tracking_ == "pi" && amplitude_ > amplitudeMax_ && piCount_ > 0)
+        {
+            // Anti-windup: remember the change that was really applied
+            piDu_ -= Foam::log(amplitude_/amplitudeMax_);
+        }
+
         amplitude_ = min(amplitude_, amplitudeMax_);
     }
 
@@ -668,7 +783,14 @@ void Foam::rfPowerElectrode::advance()
         << (blockingCapacitor_ == "physical" ? bias_ - charge_/capacitance_ : bias_)
         << " P " << meanPower
         << " I " << meanCurrent
-        << " target " << targetDone << endl;
+        << " target " << targetDone;
+
+    if (tracking_ == "pi")
+    {
+        Info<< " b " << piB_ << " du " << piDu_;
+    }
+
+    Info<< endl;
 
     cycleTime_ = 0;
     cycleCharge_ = 0;
@@ -691,6 +813,66 @@ Foam::scalar Foam::rfPowerElectrode::correction
     }
 
     return factor;
+}
+
+
+Foam::scalar Foam::rfPowerElectrode::piStep
+(
+    const scalar target,
+    const scalar measured
+)
+{
+    // Velocity-form PI on u = ln A with e = ln(target/P), for the plant
+    // dlnP_k = a dlnP_{k-1} + b du_{k-1}; the gains put both closed-loop
+    // poles at p: b Kp = a - p^2, b Ki = (1 - p)^2. The sensitivity b is
+    // learnt from the updates by least squares with forgetting.
+    const scalar duMax = Foam::log(1 + maxChange_);
+
+    if (measured <= piBreakdownFraction_*target || target <= 0)
+    {
+        // No discharge yet: raise the voltage and restart the history
+        piCount_ = 0;
+        piDu_ = duMax;
+        return Foam::exp(piDu_);
+    }
+
+    const scalar lnP = Foam::log(measured);
+    const scalar e = Foam::log(target/measured);
+
+    if (piCount_ >= 2 && piForgetting_ > 0 && mag(piDu_) > 1e-3)
+    {
+        const scalar y = (lnP - piLnP_) - piMemory_*piDLnP_;
+        piNum_ = piForgetting_*piNum_ + piDu_*y;
+        piDen_ = piForgetting_*piDen_ + sqr(piDu_);
+
+        const scalar w0 = 2e-5;
+        piB_ = (piNum_ + w0*piSensitivity_)/(piDen_ + w0);
+        piB_ = max(min(piB_, piSensitivityMax_), piSensitivityMin_);
+    }
+
+    const scalar Kp = (piMemory_ - sqr(piPole_))/piB_;
+    const scalar Ki = sqr(1 - piPole_)/piB_;
+
+    scalar du = Ki*e;
+
+    if (piCount_ >= 1)
+    {
+        du += Kp*(e - piError_);
+        piDLnP_ = lnP - piLnP_;
+    }
+    else
+    {
+        piDLnP_ = 0;
+    }
+
+    du = max(min(du, duMax), -duMax);
+
+    piLnP_ = lnP;
+    piError_ = e;
+    piDu_ = du;
+    piCount_++;
+
+    return Foam::exp(du);
 }
 
 
@@ -900,6 +1082,30 @@ void Foam::rfPowerElectrode::write(Ostream& os) const
         << updateTarget_ << token::END_STATEMENT << nl;
     os.writeKeyword("currentTarget")
         << currentTarget_ << token::END_STATEMENT << nl;
+
+    if (tracking_ == "pi")
+    {
+        os.writeKeyword("plantMemory") << piMemory_ << token::END_STATEMENT << nl;
+        os.writeKeyword("sensitivity")
+            << piSensitivity_ << token::END_STATEMENT << nl;
+        os.writeKeyword("pole") << piPole_ << token::END_STATEMENT << nl;
+        os.writeKeyword("forgetting")
+            << piForgetting_ << token::END_STATEMENT << nl;
+        os.writeKeyword("sensitivityMin")
+            << piSensitivityMin_ << token::END_STATEMENT << nl;
+        os.writeKeyword("sensitivityMax")
+            << piSensitivityMax_ << token::END_STATEMENT << nl;
+        os.writeKeyword("breakdownFraction")
+            << piBreakdownFraction_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piCount") << piCount_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piLnP") << piLnP_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piDLnP") << piDLnP_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piDu") << piDu_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piError") << piError_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piNum") << piNum_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piDen") << piDen_ << token::END_STATEMENT << nl;
+        os.writeKeyword("piSensitivity") << piB_ << token::END_STATEMENT << nl;
+    }
 
     if (learned_.size())
     {

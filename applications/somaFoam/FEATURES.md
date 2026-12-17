@@ -20,6 +20,8 @@ The usage and the entries of each dictionary are described at the top of its `cr
 The volume-integrated plasma power (`plasmaPowerOutput yes;`) and photoionization
 (`constant/photoionizationProperties`) are shared with somaFoam.
 
-The PI power controller `rfPowerElectrodePI` is a separate library, `src/dbdPIElectrode`, built into
-`$FOAM_LIBBIN/libdbdPIElectrode.so`; a case that uses it adds `libs ("libdbdPIElectrode.so");` to its controlDict.
+The PI power controller is part of `rfPowerElectrode` in libplasmaCookBook and is selected with `tracking pi;`,
+which is what `somafoam setup` writes for a `power` drive; the feedback and learning modes are unchanged. The same
+controller under the type name `rfPowerElectrodePI` remains in the separate library `src/dbdPIElectrode`
+(`libs ("libdbdPIElectrode.so");` in the controlDict) so that older cases written for it still run.
 Replay needs `multiSpeciesPlasmaModel::speciesSolutionSwitches()`, which this branch adds to the library.
