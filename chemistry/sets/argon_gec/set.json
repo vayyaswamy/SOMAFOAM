@@ -1,0 +1,26 @@
+{
+  "title": "Argon GEC, Lymberopoulos and Economou 1993 (4 species, 8 reactions)",
+  "description": "Argon with lumped Ar*, the OpenFOAM-10 GEC tutorial chemistry; electron tables against the mean energy, digitized from the paper's Fig. 2.",
+  "gas": {
+    "Ar": 1.0
+  },
+  "background": [
+    "Ar"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "digitized tables of Lymberopoulos and Economou 1993"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "Tg": 300,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "validity": "Low-pressure argon CCP (GEC cell, 0.1-1 Torr).",
+  "provenance": "PlasmaChemistry/mechanisms/argon_gec (OpenFOAM-10 format), build/make_set.py"
+}

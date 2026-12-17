@@ -1,0 +1,63 @@
+{
+  "title": "Humid air nitrogen fixation add-on (air_ozone_nox + 21 species, 171 reactions)",
+  "description": "HOx, HNO2/HNO3 and water-ion chemistry added to the dry-air set for 0-3 % H2O; liquid_transfer.csv and liquid_reactions.csv hold the gas-liquid transfer and aqueous chemistry.",
+  "extends": {
+    "set": "air_ozone_nox"
+  },
+  "gas": {
+    "N2": 0.7821,
+    "O2": 0.2079,
+    "H2O": 0.01
+  },
+  "background": [
+    "N2",
+    "O2",
+    "H2O"
+  ],
+  "variants": {
+    "default": [
+      "mechanism_humid_addon.csv"
+    ],
+    "fallback": [
+      "mechanism_humid_addon.csv",
+      "mechanism_humid_addon_eH2O_fallback.csv"
+    ]
+  },
+  "variant_omit": {
+    "fallback": {
+      "H001": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H002": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H003": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H004": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H005": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H006": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded",
+      "H007": "replaced by the analytic e + H2O rates HF001-HF005 until the H2O cross sections are loaded"
+    }
+  },
+  "boltzmann": {
+    "default": null,
+    "build": {
+      "lxcat": [
+        "../o2n2_ozone/lxcat/air_Phelps.txt",
+        "lxcat/H2O.txt"
+      ],
+      "targets": [
+        "N2",
+        "O2",
+        "H2O"
+      ]
+    }
+  },
+  "options": {
+    "NH": "N(2D) + H2O -> NH + OH and the NH reactions; load only together with the species NH"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.023998826305016995,
+    "formula": "as air_ozone_nox"
+  },
+  "status": "needs H2O cross sections (lxcat/NEEDED.md); variant fallback runs with the dry-air tables and analytic e + H2O rates",
+  "validity": "Humid air with 0-3 % H2O near 1 atm, Tg 300-400 K. existing_rows_humid_changes.csv lists the dry-air rows that change in humid air.",
+  "provenance": "DBD-Michael mechanisms/nitrogen_fixation (2026-12-03)"
+}

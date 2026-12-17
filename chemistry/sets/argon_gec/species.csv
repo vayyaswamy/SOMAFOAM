@@ -1,0 +1,5 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,mobility_table,source,notes
+electron,-1,0.00054858,,solved,,,,"constant N mu_e 9.66e23, N D_e 3.86e24 (Lymberopoulos and Economou 1993, N mu and N D at 300 K)",
+Arp,1,39.9474,Ar:1,solved,8.4617125980755e-06,0.0001900819496669134,,"Lymberopoulos and Economou 1993, N mu and N D at 300 K",
+Arm,0,39.948,Ar:1,solved,9.892436950407107e-06,,,"Lymberopoulos and Economou 1993, N mu and N D at 300 K",lumped 4s metastable
+Ar,0,39.948,Ar:1,background,,,,,

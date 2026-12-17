@@ -1,0 +1,99 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  10
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      physicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+// Argon at 1 Torr, 300 K with metastable atoms: Lymberopoulos & Economou,
+// J. Appl. Phys. 73, 3668 (1993), Tables II and III.  Transport coefficients
+// are given there as N mu and N D with N the gas density (3.22e16 cm^-3).
+
+#include "$FOAM_CASE/system/caseParameters"
+
+// pressure: system/caseParameters [Torr]
+conversion      133.322;    // Torr to Pascal
+
+P               P    [1 -1 -2 0 0 0 0] #calc "$pressure*$conversion"; // Pressure [Pa]
+
+T_gas           T_gas [0 0 0 1 0 0 0] $Tgas; // Gas (and ion) temperature [K]
+
+N               #calc "($pressure)*($conversion)/(1.380649e-23*$Tgas)"; // Gas density [1/m^3]
+
+// Table II, converted from (V cm s)^-1 and (cm s)^-1 to SI
+mu_e            mu_e [-1 0 2 0 0 1 0] #calc "9.66e23/$N";   // N mu_e = 9.66e21 /(V cm s)
+mu_i            mu_i [-1 0 2 0 0 1 0] #calc "4.65e21/$N";   // N mu_+ = 4.65e19 /(V cm s)
+
+D_e             D_e  [0 2 -1 0 0 0 0] #calc "3.86e24/$N";   // N D_e = 3.86e22 /(cm s)
+D_i             D_i  [0 2 -1 0 0 0 0] #calc "2.07e20/$N";   // N D_+ = 2.07e18 /(cm s)
+D_m             D_m  [0 2 -1 0 0 0 0] #calc "2.42e20/$N";   // N D_* = 2.42e18 /(cm s)
+
+// Electron temperature at the walls, T_e = 0.5 eV (Table II), as a
+// temperature for the wall thermal velocity: v_th/4 = 1.18e7 cm/s ~ k_s
+T_ew            T_ew [0 0 0 1 0 0 0] #calc "0.5*1.602176634e-19/1.380649e-23";
+
+// Scaling Parameters
+x_s             x_s  [0 1 0 0 0 0 0] $gap; // Characteristic Length [m] (electrode gap)
+mu_s            mu_s [-1 0 2 0 0 1 0] #calc "9.66e23/$N"; // Characteristic Mobility [m^2/(V s)] (= mu_e)
+phi_s           phi_s [1 2 -3 0 0 -1 0] $Vrf; // Characteristic Potential [V] (peak rf voltage)
+
+// Electron species (carries the energy equation and the mean energy of the
+// electron-impact reactions) and the electron energy density field.  The
+// energy field takes the electron properties, overridden by these entries.
+electrons       n_e;
+
+electronEnergy
+{
+    field           n_ee;
+    transportFactor #calc "5.0/3.0"; // mu_ee = 5/3 mu_e, D_ee = 5/3 D_e
+    thermalFactor   #calc "2.0/3.0"; // wall thermal-flux factor (1/2 default)
+
+    // Electron heat conduction K_e = 3/2 k D_e n_e of the paper's eq. 8
+    // (default off: 5/2 k D_e n_e, the energy diffusivity 5/3 D_e above)
+    heatConductionLymberopoulos1993 off;
+}
+
+// Particle species, one entry and one 0/ field per density; their reactions
+// are in chemistryProperties.  chargeNumber is Z; mobility, diffusivity and T
+// may name an entry above.  Also used by the plasmaWallFlux boundary
+// condition (srcCustom/plasmaModels).
+species
+{
+    n_e // Electrons
+    {
+        chargeNumber    -1;
+        mobility        mu_e;
+        diffusivity     D_e;
+        thermalVelocity temperature;    // sqrt(8 kB T/(pi m)) at the walls
+        T               T_ew;           // 0.5 eV (Table II)
+        mass            9.1093837e-31;  // [kg]
+    }
+
+    n_i // Argon ions Ar+
+    {
+        chargeNumber    1;
+        mobility        mu_i;
+        diffusivity     D_i;
+        thermalVelocity temperature;
+        T               T_gas;
+        mass            6.6335209e-26;  // [kg]
+    }
+
+    n_m // Argon metastables Ar* (composite 3P2 + 3P0): neutral, diffuse only
+    {
+        chargeNumber    0;
+        diffusivity     D_m;
+    }
+}
+
+// ************************************************************************* //

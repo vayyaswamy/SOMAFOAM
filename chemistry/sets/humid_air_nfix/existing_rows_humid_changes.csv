@@ -1,0 +1,18 @@
+existing_ids,reaction_or_item,change_needed_in_humid_air,action_taken_in_addon,status
+"R001-R027 (all electron_table rows)",Boltzmann-solver rate tables,"The tables must be rebuilt with H2O in the gas mixture. Rotational and vibrational excitation of polar H2O lowers the mean energy at a given E/N, so every Te-dependent rate changes even at 1% H2O.",Rows H001-H007 add the H2O processes; cross sections still to be downloaded (lxcat/NEEDED.md),ACTION REQUIRED
+"background N2, O2",Fixed background densities,"With a water mole fraction x, N2 and O2 must be scaled to 0.79(1-x) and 0.21(1-x) of N, and H2O added as a third fixed (or evolving) background gas that also counts in M.",none (model input),ACTION REQUIRED
+"R039, R040",e + O2 + M -> O2m + M (Kossyi 45/46),"H2O is a more efficient third body than N2 or O2 for three-body attachment, but no rate for M = H2O was read this session.",not added; listed as unverified in notes.md,UNVERIFIED
+"R118, R119, R120",O + O2 + M -> O3 + M,"No IUPAC value for M = H2O. Van Gaens and Bogaerts used an estimated factor of 5 relative to O2 (their footnote g), which was not adopted.",not added; sensitivity case suggested,UNVERIFIED
+"R126, R127",O + O + M -> O2 + M,Same issue as above for M = H2O.,not added,UNVERIFIED
+"R129, R130, R131",O1D quenching,"O1D + H2O -> 2 OH (2.2e-10) competes with O1D + N2 (2.6e-11); at 3% H2O it removes about 20% of O1D and is a main OH source.",added as an H row,ADDED
+"R134, R135",O2a quenching,O2a + H2O 5e-18 added (IUPAC 7).,added,ADDED
+"R139-R141",O2b quenching,"O2b + H2O 4.6e-12 (IUPAC 9) is about 80 times faster than O2b + N2 at 3% H2O.",added,ADDED
+"R144-R148",N2A quenching,"N2A + H2O -> N2 + OH + H added at 5e-14 (Sakiyama); minor next to O2.",added,ADDED
+"R169, R170, R174",N2D + O2 -> NO and N2D + N2,"N2D + H2O -> NH + OH at 2.5e-10 (Van Gaens, Abdelaziz) would dominate N2D loss at 1-3% H2O and remove an NO source; added only in the OPTIONAL_NH block.",optional rows,OPTIONAL
+"R175, R183",N + O2 -> NO + O; N + O + M,"N + OH -> NO + H (4.7e-11) and N + HO2 -> NO + OH become additional NO sources.",added,ADDED
+"R082-R088",O2p and O4p clustering,"O2p + H2O + M -> H2O3p and O4p + H2O -> H2O3p divert the positive-ion chain to H3O+(H2O)n. O2pN2 + H2O is not represented because no rate was read.",added except O2pN2 + H2O,PARTLY ADDED
+"R092-R117",ion-ion recombination,"Unchanged, but new positive ions (H2Op, H3Op, clusters, NOp) and OHm need their own rows.",added with the same Kossyi convention,ADDED
+"R184, R186, R191, R192",fall-off rows folded at N = 2.446e25 m-3,"Folded with M = air; H2O has higher collision efficiency, which was not evaluated. Error is small at <= 3% H2O.",no change,NOTE
+"R192",N2O5 -> NO2 + NO3,"N2O5 is now also removed by N2O5 + H2O (2.5e-22) and N2O5 + 2H2O, and by uptake into water.",added,ADDED
+"R146",N2A + O -> NO + N2D,"Still the main DBD NO channel in the literature surveyed (Abdelaziz and Kim 2020; Bogaerts and Neyts 2018). Kept unchanged.",none,NO CHANGE
+"R153",N2A + N2O -> N2 + N + NO,"Lietz and Kushner 2016 found this to dominate NO formation in later pulses of a humid-air DBD. Kept unchanged.",none,NO CHANGE

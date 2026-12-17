@@ -1,0 +1,37 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,source,notes
+N2,0,28.01340,N:2,background,,,,Core and full sets.
+H2,0,2.01588,H:2,background,,,,Core and full sets.
+electron,-1,0.00055,,solved,,,,Core and full sets. Transport from the Boltzmann solver tables.
+N2p,1,28.01285,N:2,solved,,1.60e-04,mu: Hong et al. 2017 sec. 2.1.3 citing Tsyganov et al. (value in cm2/V/s converted),"Core and full sets.  Mobility in N2 as quoted by Hong; probably a reduced mobility at 273 K, so multiply by about 1.1 for 1 atm and 300 K if confirmed."
+N4p,1,56.02625,N:4,solved,,2.32e-04,mu: Hong et al. 2017 sec. 2.1.3 citing Tsyganov et al. (value in cm2/V/s converted),"Core and full sets.  Mobility in N2 as quoted by Hong; probably a reduced mobility at 273 K, so multiply by about 1.1 for 1 atm and 300 K if confirmed."
+H2p,1,2.01533,H:2,solved,,,,Core and full sets.
+H3p,1,3.02327,H:3,solved,,,,Core and full sets.
+N2Hp,1,29.02079,N:2 H:1,solved,,,,Core and full sets.
+NH3p,1,17.02997,N:1 H:3,solved,,,,Core and full sets.
+NH4p,1,18.03791,N:1 H:4,solved,,,,Core and full sets. Terminal positive ion with N2Hp.
+N2A,0,28.01340,N:2,solved,5.591e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N2(A3Sigma_u+). D in N2 2.254e-05, in H2 1.104e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+N2B,0,28.01340,N:2,solved,5.591e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N2(B3Pi_g). D in N2 2.254e-05, in H2 1.104e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+N2ap,0,28.01340,N:2,solved,5.591e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N2(a'1Sigma_u-). D in N2 2.254e-05, in H2 1.104e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+N2C,0,28.01340,N:2,solved,5.591e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N2(C3Pi_u). D in N2 2.254e-05, in H2 1.104e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+N,0,14.00670,N:1,solved,9.312e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N(4S). D in N2 4.488e-05, in H2 1.451e-04 m2/s at 300 K."
+N2D,0,14.00670,N:1,solved,9.312e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets. N(2D). D in N2 4.488e-05, in H2 1.451e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+H,0,1.00794,H:1,solved,1.967e-04,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets.  D in N2 1.302e-04, in H2 2.371e-04 m2/s at 300 K."
+NH,0,15.01464,N:1 H:1,solved,7.841e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets.  D in N2 3.798e-05, in H2 1.215e-04 m2/s at 300 K."
+NH2,0,16.02258,N:1 H:2,solved,7.049e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Core and full sets.  D in N2 3.416e-05, in H2 1.092e-04 m2/s at 300 K."
+NH3,0,17.03052,N:1 H:3,solved,,,,Core and full sets. Product. No D in the sources read.
+Np,1,14.00615,N:1,solved,,2.88e-04,mu: Hong et al. 2017 sec. 2.1.3 citing Tsyganov et al. (value in cm2/V/s converted),"Full set only.  Mobility in N2 as quoted by Hong; probably a reduced mobility at 273 K, so multiply by about 1.1 for 1 atm and 300 K if confirmed."
+N3p,1,42.01955,N:3,solved,,2.66e-04,mu: Hong et al. 2017 sec. 2.1.3 citing Tsyganov et al. (value in cm2/V/s converted),"Full set only.  Mobility in N2 as quoted by Hong; probably a reduced mobility at 273 K, so multiply by about 1.1 for 1 atm and 300 K if confirmed."
+Hp,1,1.00739,H:1,solved,,,,Full set only.
+NHp,1,15.01409,N:1 H:1,solved,,,,Full set only.
+NH2p,1,16.02203,N:1 H:2,solved,,,,Full set only.
+Hm,-1,1.00849,H:1,solved,,,,Full set only. Negative ion.
+N2P,0,14.00670,N:1,solved,9.312e-05,,D: van 't Veer et al. 2020 Table B2 (400 K) scaled by (300/400)^1.5; Blanc's law for 25% N2 / 75% H2,"Full set only. N(2P). D in N2 4.488e-05, in H2 1.451e-04 m2/s at 300 K. Excited state given the D of its ground state (Gordiets 1998 Part I sec. 2.4)."
+N2H2,0,30.02928,N:2 H:2,solved,,,,Full set only. Diazene.
+N2H3,0,31.03722,N:2 H:3,solved,,,,Full set only.
+N2H4,0,32.04516,N:2 H:4,solved,,,,Full set only. Hydrazine.
+Sv,0,0.00000,,solved,,,,"Surface mechanism. SURFACE: vacant site, density in m-2 (S_T = 1e19 m-2 total)."
+Ns,0,14.00670,N:1,solved,,,,"Surface mechanism. SURFACE: adsorbed N, m-2."
+Hs,0,1.00794,H:1,solved,,,,"Surface mechanism. SURFACE: adsorbed H, m-2."
+NHs,0,15.01464,N:1 H:1,solved,,,,"Surface mechanism. SURFACE: adsorbed NH, m-2."
+NH2s,0,16.02258,N:1 H:2,solved,,,,"Surface mechanism. SURFACE: adsorbed NH2, m-2."
+NH3s,0,17.03052,N:1 H:3,solved,,,,Surface mechanism. SURFACE: not solved; desorbs instantly (listed for the desorption row only).

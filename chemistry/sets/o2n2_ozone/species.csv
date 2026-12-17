@@ -1,0 +1,29 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,source,notes
+O2,0,31.9980,O:2,background,2.085e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,Parent gas; density = x(O2) N. Self-diffusion given. In O2-rich ozonisers O3 can reach several % and O2 depletion should then be accounted. D in N2 = 2.087e-05 m2/s.
+N2,0,28.0140,N:2,background,2.087e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,Second background gas; density = (1 - x(O2)) N; zero in pure O2. D in N2 = 2.086e-05 m2/s.
+electron,-1,0.0005,,solved,,,,Transport from the Boltzmann solver (LXCat set in lxcat/).
+O2p,1,31.9975,O:2,solved,,2.449e-04,"mu: Ellis et al. 1976 ADNDT 17 177 low-field K0 = 2.23 cm2/Vs in O2, via LoKI-GM Databases/IonMobilities",Mobility is for O2 parent gas; use Blanc's law for O2/N2 mixtures.
+O4p,1,63.9955,O:4,solved,,,,Mobility not verified this session; leave to model default.
+N2p,1,28.0135,N:2,solved,,,,Mobility not verified this session.
+N4p,1,56.0275,N:4,solved,,,,Mobility not verified this session.
+O2pN2,1,60.0115,N:2 O:2,solved,,,,Mobility not verified this session.
+Om,-1,15.9995,O:1,solved,,3.514e-04,"mu: Ellis et al. 1976 ADNDT 17 177 low-field K0 = 3.20 cm2/Vs in O2, via LoKI-GM Databases/IonMobilities",Mobility is for O2 parent gas; use Blanc's law for O2/N2 mixtures.
+O2m,-1,31.9985,O:2,solved,,2.383e-04,"mu: Ellis et al. 1976 ADNDT 17 177 low-field K0 = 2.17 cm2/Vs in O2, via LoKI-GM Databases/IonMobilities",Mobility is for O2 parent gas; use Blanc's law for O2/N2 mixtures.
+O3m,-1,47.9975,O:3,solved,,2.812e-04,"mu: Ellis et al. 1976 ADNDT 17 177 low-field K0 = 2.56 cm2/Vs in O2, via LoKI-GM Databases/IonMobilities",Mobility is for O2 parent gas; use Blanc's law for O2/N2 mixtures.
+O4m,-1,63.9965,O:4,solved,,,,Mobility not verified this session.
+O,0,15.9990,O:1,solved,3.296e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,O(3P). D in N2 = 3.242e-05 m2/s.
+O1D,0,15.9990,O:1,solved,3.296e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,O(1D); ground-state LJ parameters. D in N2 = 3.242e-05 m2/s.
+O2a,0,31.9980,O:2,solved,2.085e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,O2(a1Delta_g); ground-state LJ parameters. D in N2 = 2.087e-05 m2/s.
+O2b,0,31.9980,O:2,solved,2.085e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,O2(b1Sigma_g+); ground-state LJ parameters. D in N2 = 2.087e-05 m2/s.
+O3,0,47.9970,O:3,solved,1.473e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,Ground-state ozone; vibrationally excited O3* lumped (notes.md sec. 3). D in N2 = 1.494e-05 m2/s.
+N2A,0,28.0140,N:2,solved,2.087e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,N2(A3Sigma_u+); ground-state LJ parameters. D in N2 = 2.086e-05 m2/s.
+N2B,0,28.0140,N:2,solved,2.087e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,N2(B3Pi_g). D in N2 = 2.086e-05 m2/s.
+N2ap,0,28.0140,N:2,solved,2.087e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,N2(a'1Sigma_u-). D in N2 = 2.086e-05 m2/s.
+N2C,0,28.0140,N:2,solved,2.087e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,N2(C3Pi_u). D in N2 = 2.086e-05 m2/s.
+N,0,14.0070,N:1,solved,2.953e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,N(4S). D in N2 = 2.910e-05 m2/s.
+N2D,0,14.0070,N:1,solved,2.953e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,"N(2D), N(2P) lumped. D in N2 = 2.910e-05 m2/s."
+NO,0,30.0060,N:1 O:1,solved,2.049e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,D in N2 = 2.051e-05 m2/s.
+NO2,0,46.0050,N:1 O:2,solved,1.722e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,D in N2 = 1.740e-05 m2/s.
+NO3,0,62.0040,N:1 O:3,solved,,,,No LJ parameters in the CHEMKIN/LoKI database; D not given.
+N2O,0,44.0130,N:2 O:1,solved,1.544e-05,,D: Chapman-Enskog with CHEMKIN LJ parameters via LoKI-GM Databases,D in N2 = 1.563e-05 m2/s.
+N2O5,0,108.0090,N:2 O:5,solved,,,,No LJ parameters in the CHEMKIN/LoKI database; D not given.

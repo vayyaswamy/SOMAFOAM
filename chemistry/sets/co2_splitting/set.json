@@ -1,0 +1,30 @@
+{
+  "title": "CO2 splitting with vibrational kinetics (vib: 45 species, 1400 reactions; novib: 20 species, 114 reactions)",
+  "description": "CO2/CO/O2/O/O3 chemistry after Kozak and Bogaerts 2014/2015 with IST-Lisbon cross sections; vib carries the CO2 asymmetric levels and SSH V-T/V-V tables.",
+  "gas": {
+    "CO2": 1.0
+  },
+  "background": [
+    "CO2"
+  ],
+  "variants": {
+    "novib": "mechanism_novib.csv",
+    "vib": "mechanism_vib.csv"
+  },
+  "default_variant": "novib",
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "build/tools/boltz2t.py and make_tables.py: pure CO2, IST-Lisbon, two-term with growth, (010) superelastic at 300 K"
+  },
+  "mu_density": 2.6868e+25,
+  "D_density": 2.446313291792483e+25,
+  "Tg": 300,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.044453750667507126,
+    "formula": "Ti = Tg + c (E/N)^2, c = M_CO2 (K0 N0 1e-21)^2/(3 kB) with K0 of CO2+ (rate tables); the transport table of each ion uses its own K0 (as tools/conv_hb_co2.py)",
+    "gas_mass_amu": 44.0095
+  },
+  "status": "runnable",
+  "validity": "Pure CO2 with conversion up to tens of %, 4.5-760 Torr, Tg 300-1000 K (vib tables to 4000 K).",
+  "provenance": "DBD-Michael mechanisms/co2_splitting (2026-12)"
+}

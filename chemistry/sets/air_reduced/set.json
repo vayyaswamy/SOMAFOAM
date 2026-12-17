@@ -1,0 +1,32 @@
+{
+  "title": "Reduced dry air (10 species, 30 reactions)",
+  "description": "Minimal air set of the DBD study's 1D template: Pancheshnyi and Starikovskii air set (Marskar 2020), O- detachment set, N2(C) emission (Wang, Sun and Teunissen 2024), Kossyi 1992 constants. Untracked products (O, N, N2O) are dropped, so reactions that form them do not balance in O and N by design.",
+  "gas": {
+    "N2": 0.79,
+    "O2": 0.21
+  },
+  "background": [
+    "N2",
+    "O2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "imported SOMAFOAM tables (Te)"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "Tg": 300.0,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.023998826305016995,
+    "formula": "as air_ozone_nox"
+  },
+  "status": "runnable",
+  "provenance": "DBD-Michael scan1d/template (the default chemistry of dbd new1d)",
+  "imported_reference": {
+    "note": "mu and D of species.csv are the case values; mu_density and D_density give the density they hold at"
+  },
+  "unbalanced_by_design": "untracked products O, N and N2O are dropped (template header); check reports these rows"
+}

@@ -1,0 +1,22 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,source,notes
+H2O,0,18.015,H:2 O:1,"background gas, 0-3% (saturated over water at 300 K is about 3.5%)",2.30e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),Must be added to the Boltzmann solver mixture and to M.
+H,0,1.008,H:1,radical,1.22e-04,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),
+OH,0,17.007,H:1 O:1,radical,4.00e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),Main oxidant of NO and NO2 to HNO2 and HNO3.
+HO2,0,33.006,H:1 O:2,radical,2.00e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),
+H2O2,0,34.014,H:2 O:2,long-lived product,2.00e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),"Henry constant ~2e6, so strongly taken up by water."
+H2,0,2.016,H:2,long-lived product,7.80e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),
+HNO,0,31.014,H:1 N:1 O:1,radical,2.10e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),
+HNO2,0,47.013,H:1 N:1 O:2,"long-lived product (nitrous acid, HONO)",2.10e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),Source of NO2- in water.
+HNO3,0,63.012,H:1 N:1 O:3,long-lived product (nitric acid),2.10e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),Source of NO3- in water.
+HO2NO2,0,79.011,H:1 N:1 O:4,reservoir (peroxynitric acid),1.00e-05,,SURROGATE: N2O3/N2O4 value of Sakiyama Table 3; no value read for HO2NO2,Thermally unstable above ~300 K (IUPAC 47).
+N2O3,0,76.011,N:2 O:3,reservoir,1.00e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),New relative to the dry set; needed for NO + NO2 equilibrium and liquid uptake.
+N2O4,0,92.010,N:2 O:4,reservoir,1.00e-05,,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K),New relative to the dry set.
+NH,0,15.015,H:1 N:1,OPTIONAL radical (N(2D) + H2O block),4.00e-05,,SURROGATE: OH value of Sakiyama Table 3; no value read for NH,Include only with the OPTIONAL_NH rows.
+H2Op,1,18.014,H:2 O:1,positive ion,5.90e-05,2.282e-03,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K); mu from Einstein relation,Converted to H3O+ within ~1 ns at 1% H2O.
+H3Op,1,19.022,H:3 O:1,positive ion,6.10e-05,2.360e-03,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K); mu from Einstein relation,
+H5O2p,1,37.037,H:5 O:2,positive cluster ion H3O+(H2O),4.10e-05,1.586e-03,SURROGATE: O4+ value of Sakiyama Table 3; no cluster value read,Liu et al. 2010 rates for clustering.
+H7O3p,1,55.052,H:7 O:3,positive cluster ion H3O+(H2O)2,4.10e-05,1.586e-03,SURROGATE: O4+ value of Sakiyama Table 3; no cluster value read,
+H9O4p,1,73.067,H:9 O:4,"positive cluster ion, LUMPED H3O+(H2O)n with n >= 3 (terminal)",4.10e-05,1.586e-03,SURROGATE: O4+ value of Sakiyama Table 3; no cluster value read,Liu et al. 2010 kept clusters up to H13O6+ in their high-water simplified model; here n >= 3 is carried as one terminal species.
+H2O3p,1,50.012,H:2 O:3,positive cluster ion O2+(H2O),4.10e-05,1.586e-03,SURROGATE: O4+ value of Sakiyama Table 3; no value read,Gateway from O2+ to H3O+.
+NOp,1,30.005,N:1 O:1,positive ion,5.60e-05,2.166e-03,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K); mu from Einstein relation,Terminal dry-air ion once NO > ~100 ppm. NO+ hydration to H3O+ via NO+(H2O)n not included (rates not read).
+OHm,-1,17.008,H:1 O:1,negative ion,7.00e-05,2.708e-03,Sakiyama et al. 2012 J. Phys. D 45 425201 Table 3 (air 300 K); mu from Einstein relation,Formed by O- + H2O and dissociative attachment.

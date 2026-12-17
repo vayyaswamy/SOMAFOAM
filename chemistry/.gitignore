@@ -1,0 +1,8 @@
+# LXCat cross sections may not be redistributed: keep only SHA256SUMS and NEEDED.md in git
+sets/*/lxcat/*
+!sets/*/lxcat/SHA256SUMS
+!sets/*/lxcat/NEEDED.md
+!sets/*/lxcat/extra_download/
+# EEDF archives of the table builds (regenerable, MB each)
+*.npz
+__pycache__/

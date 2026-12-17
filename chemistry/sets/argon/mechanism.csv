@@ -1,0 +1,8 @@
+id,type,reaction,A_SI,b,C_K,temperature_variable,third_body,energy_loss_eV,lxcat_process,branching,source,status,notes,use,b_Tg,C_Tg,T_max,table,heat_eV,bTe,native
+R001,electron_elastic_table,electron + Ar -> electron + Ar,,,,Te,,,,1,,V,,,,,,,,,
+R002,electron_table,electron + Ar -> electron + electron + Arp1,,,,Te,,15.75856211,,1,,V,,,,,,,,,
+R003,electron_table,electron + Ar -> electron + Arm,,,,Te,,11.55872555,,1,,V,,,,,,,,,
+R004,electron_table,electron + Arm -> electron + electron + Arp1,,,,Te,,4.427999916,,1,,V,,,,,,,,,
+R005,electron_arrhenius_Te,Arm + electron -> Ar + electron,1.6599887645e-15,0,0,Te,,-11.55872555,,1,,V,,,,,,,,,
+R006,neutral,Arm + Arm -> Arp1 + Ar + electron,2.8143698207e-16,0,0,Tg,,,,1,,V,,,,,,,,,
+R007,neutral,Arm + Ar -> Ar + Ar,2.9999796949e-21,0,0,Tg,,,,1,,V,,,,,,,,,

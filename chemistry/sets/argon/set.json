@@ -1,0 +1,28 @@
+{
+  "title": "Argon, 4 species (e, Ar+, Ar*, Ar), 7 reactions",
+  "description": "Argon with lumped metastable Ar*, elastic, ionization, excitation and step ionization tables; SOMAFOAM examples (100TorrArgonPlasma and the other argon cases)",
+  "gas": {
+    "Ar": 1.0
+  },
+  "background": [
+    "Ar"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "imported SOMAFOAM tables (Te)"
+  },
+  "mu_density": 3.2188332685087474e+24,
+  "D_density": 3.2188332685087474e+24,
+  "Tg": 300.0,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "provenance": "SOMAFOAM examples/plasma/100TorrArgonPlasma",
+  "imported_reference": {
+    "note": "mu and D of species.csv are the case values; mu_density and D_density give the density they hold at"
+  }
+}

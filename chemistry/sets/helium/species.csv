@@ -1,0 +1,7 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,mobility_table,source,notes
+electron,-1,0.000548,,solved,,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,
+Hep1,1,4.002602,He:1,solved,2.9989868421052632e-05,,tables/mu_Hep1.dat,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,
+He2p1,1,8.002602,He:2,solved,4.731131578947369e-05,1.83E-3,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,
+Hem,0,4.002602,He:1,solved,1.64E-4,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,
+He2m,0,8.002602,He:2,solved,4.75E-5,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,
+He,0,4.002602,He:1,background,,,,imported from /home/venkattraman/Documents/SOMAFOAM_git/examples/dielectricCases/sinusoidal-helium,

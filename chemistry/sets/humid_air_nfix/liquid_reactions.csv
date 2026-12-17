@@ -1,0 +1,45 @@
+id,reaction,k_paper,k_paper_units,k_molar,k_molar_units,source,status,notes
+L001,H2Oaq + H2Oaq -> H3Opaq + OHmaq,3.02e-32,cm3 s-1,1.82e-11,M-1 s-1,Lietz & Kushner 2017 J. Phys. D 50 119501 (corrigendum),V,Replaces three water-equilibrium rows of the 2016 table. The corrigendum prints the unit as s-1; the value is consistent with cm3 s-1 and Kw = 1e-14.
+L002,H3Opaq + OHmaq -> H2Oaq + H2Oaq,5e-15,cm3 s-1,3.01e+06,M-1 s-1,Lietz & Kushner 2017 J. Phys. D 50 119501 (corrigendum),V,"Corrigendum value; printed unit s-1, read as cm3 s-1 (footnote b, set faster than other reactions)."
+L003,HNO2aq + H2Oaq -> H3Opaq + NO2maq,5e-15,cm3 s-1,3.01e+06,M-1 s-1,"Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (acid dissociation, footnote b)",V,Effectively instantaneous; HNO2 pKa ~3.3.
+L004,H3Opaq + NO2maq -> HNO2aq + H2Oaq,6.81e-10,cm3 s-1,4.1e+11,M-1 s-1,"Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote d, from reverse rate and pKa)",V,"PRODUCTS CORRECTED: the table prints H + HO2 + H2O, which is not nitrogen-balanced. The rate with the forward 5e-15 gives Ka = 4.1e-4 M (pKa 3.39), i.e. the reverse of HNO2 dissociation, so HNO2 + H2O is used."
+L005,HNO3aq + H2Oaq -> H3Opaq + NO3maq,3e-18,cm3 s-1,1.81e+03,M-1 s-1,"Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [33] there, footnote d)",V,
+L006,H3Opaq + NO3maq -> HNO3aq + H2Oaq,7e-16,cm3 s-1,4.22e+05,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote d),V,"With the forward rate this gives pKa ~0.6, weaker than real HNO3 (pKa about -1.4); harmless for pH > 2."
+L007,ONOOHaq + H2Oaq -> H3Opaq + ONOOmaq,5e-15,cm3 s-1,3.01e+06,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote b),V,
+L008,ONOOmaq + H3Opaq -> H2Oaq + ONOOHaq,1.75e-06,cm3 s-1,1.05e+15,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote d),V,Gives pKa 6.8 with the forward rate.
+L009,HO2aq + H2Oaq -> H3Opaq + O2maq,1.43e-17,cm3 s-1,8.61e+03,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote d),V,Gives pKa 4.8 with the reverse rate.
+L010,H3Opaq + O2maq -> HO2aq + H2Oaq,5e-11,cm3 s-1,3.01e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote b),V,
+L011,HO2NO2aq + H2Oaq -> H3Opaq + O2NO2maq,5e-15,cm3 s-1,3.01e+06,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote b),V,
+L012,O2NO2maq + H3Opaq -> HO2NO2aq + H2Oaq,1.05e-07,cm3 s-1,6.32e+13,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote d),V,Gives pKa 5.6.
+L013,OHaq + NO2maq -> OHmaq + NO2aq,1.7e-11,cm3 s-1,1.02e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [29] there),V,
+L014,Haq + NO2maq -> NOaq + OHmaq,2e-12,cm3 s-1,1.2e+09,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L015,O2maq + NOaq -> NO3maq,6e-12,cm3 s-1,3.61e+09,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L016,NO2aq + NO2aq + H2Oaq + H2Oaq -> H3Opaq + NO3maq + HNO2aq,1.26e-56,cm9 s-1,2.75e+06,M-3 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (cm9 s-1),V,"NO2 hydrolysis, main liquid source of NO3- and NO2- from dissolved NO2."
+L017,NOaq + NOaq + O2aq -> NO2aq + NO2aq,6.28e-36,cm6 s-1,2.28e+06,M-2 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (cm6 s-1),V,The table lists the same reaction a second time as O2 + NO + NO at 7.7e-36 cm6 s-1; use only one.
+L018,NOaq + NO2aq + H2Oaq -> HNO2aq + HNO2aq,5.55e-34,cm6 s-1,2.01e+08,M-2 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (cm6 s-1),V,Main liquid NO2- source from dissolved NO + NO2 (via N2O3).
+L019,NO3aq + H2Oaq -> HNO3aq + OHaq,4.8e-14,cm3 s-1,2.89e+07,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L020,NOaq + HO2aq -> HNO3aq,5.33e-12,cm3 s-1,3.21e+09,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,The table also gives NO + HO2 -> ONOOH at the same rate; the two together may double-count.
+L021,NO2aq + Haq -> HNO2aq,1.67e-11,cm3 s-1,1.01e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L022,OHaq + NOaq -> HNO2aq,3.3e-11,cm3 s-1,1.99e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [33] there),V,
+L023,OHaq + NO2aq -> HNO3aq,2e-11,cm3 s-1,1.2e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [33] there),V,
+L024,OHaq + HNO3aq -> NO3aq + H2Oaq,2.17e-13,cm3 s-1,1.31e+08,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L025,Haq + HNO2aq -> NOaq + H2Oaq,7.5e-13,cm3 s-1,4.52e+08,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L026,N2O3aq + H2Oaq -> HNO2aq + HNO2aq,1.93e-17,cm3 s-1,1.16e+04,M-1 s-1,"Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote c, by analogy to gas phase)",V,With [H2O] = 3.3e22 cm-3 this is 6.4e5 s-1.
+L027,N2O4aq + H2Oaq -> HNO2aq + HNO3aq,1.33e-18,cm3 s-1,801,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote c),V,
+L028,N2O5aq + H2Oaq -> NO2aq + NO3aq + H2Oaq,1.4e-19,cm3 s-1,84.3,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote c),V,
+L029,N2O5aq + H2Oaq -> HNO3aq + HNO3aq,2e-21,cm3 s-1,1.2,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote c),V,
+L030,N2O5aq + H2Oaq -> ONOOHaq + ONOOHaq,2e-21,cm3 s-1,1.2,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (footnote c),V,
+L031,NO2maq + O3aq -> NO3maq + O2aq,6.15e-16,cm3 s-1,3.7e+05,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,Converts nitrite to nitrate in ozone-rich (low-NOx) operation.
+L032,NOaq + HO2aq -> ONOOHaq,5.33e-12,cm3 s-1,3.21e+09,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,See NO + HO2 -> HNO3 above.
+L033,NO2aq + OHaq -> ONOOHaq,1.99e-11,cm3 s-1,1.2e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [10] there),V,
+L034,H2O2aq + NO2maq + H3Opaq -> ONOOHaq + H2Oaq + H2Oaq,3.04e-39,cm6 s-1,1.1e+03,M-2 s-1,"Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (cm6 s-1, ref [10] there)",V,Acid-catalysed nitrite + H2O2 route to peroxynitrous acid; dominant nitrite sink in acidic PAW (pH < 3.5).
+L035,ONOOHaq + H2Oaq -> H3Opaq + NO3maq,2.9e-23,cm3 s-1,0.0175,M-1 s-1,Lietz & Kushner 2017 J. Phys. D 50 119501 (corrigendum); value from 2016 Table 2,V,Isomerisation to nitrate; reaction corrected by the corrigendum (2016 table printed H3O + NO3-).
+L036,ONOOHaq + H2Oaq -> OHaq + NO2aq + H2Oaq,1.24e-23,cm3 s-1,0.00747,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [10] there),V,Homolysis; with the previous row the ONOOH lifetime is ~0.7 s.
+L037,NOaq + O2maq -> ONOOmaq,7.14e-12,cm3 s-1,4.3e+09,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [10] there),V,
+L038,O2NO2maq -> NO2maq + O2aq,1,s-1,1,s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (s-1),V,
+L039,HO2NO2aq + HNO2aq -> HNO3aq + HNO3aq,1.99e-20,cm3 s-1,12,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L040,HO2NO2aq -> HNO2aq + O2aq,0.0007,s-1,0.0007,s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (s-1),V,
+L041,HO2NO2aq -> HO2aq + NO2aq,0.0046,s-1,0.0046,s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (s-1),V,
+L042,OHaq + OHaq -> H2O2aq,1.7e-11,cm3 s-1,1.02e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2 (ref [28] there),V,Main liquid H2O2 source besides gas-phase uptake.
+L043,OHaq + H2O2aq -> HO2aq + H2Oaq,1e-13,cm3 s-1,6.02e+07,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,
+L044,OHaq + HO2aq -> O2aq + H2Oaq,2e-11,cm3 s-1,1.2e+10,M-1 s-1,Lietz & Kushner 2016 J. Phys. D 49 425204 Table 2,V,

@@ -1,0 +1,28 @@
+{
+  "title": "Ar/O2 CCP, Kim 2006 / Gudmundsson 2004 (10 species, 48 reactions)",
+  "description": "argon_gec plus the Ar/O2 global-model set of Kim (2006 thesis) and Gudmundsson (2004): O2, O2(a), O, O-, O2+ and O+ chemistry, energy-loss channels of O2 and O, heavy-particle reactions at 300 K.",
+  "gas": {
+    "Ar": 0.8,
+    "O2": 0.2
+  },
+  "background": [
+    "Ar",
+    "O2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": "boltzmann",
+    "source": "argon tables of argon_gec; O2 rates are Arrhenius fits in Te"
+  },
+  "mu_density": 2.446313291792483e+25,
+  "D_density": 2.446313291792483e+25,
+  "Tg": 300,
+  "ion_temperature": {
+    "coeff_K_per_Td2": 0.0
+  },
+  "status": "runnable",
+  "validity": "Ar/O2 CCP near x(O2) 0.2 and 0.1-1 Torr; the transport is for x(O2) = 0.2.",
+  "provenance": "PlasmaChemistry/mechanisms/ar_o2/mk_aro2.py and argon_gec, build/make_set.py (in argon_gec/build)"
+}
