@@ -35,7 +35,7 @@ describes the equations, schemes and dictionary entries.
 ## Plasma chemistry database
 
 Every plasma chemistry is kept once, as data, in [`chemistry/sets`](chemistry/README.md), and
-`scripts/plasmachem` writes it into a case, either for SOMAFOAM (somaFoam, dbdFoam) or for the
+`scripts/plasmachem` writes it into a case, either for SOMAFOAM (somaFoam) or for the
 OpenFOAM-10 plasma solvers (plasmaFoam_HB_log). Thirteen sets are included: dry air with O3/NOx,
 reduced air, O2/N2 ozonizer, humid air with HNOx, CO2 splitting with and without vibrational
 kinetics, CO2 at Martian pressure, N2/H2 ammonia, CH4/CO2 reforming, two argon sets, Ar/O2,

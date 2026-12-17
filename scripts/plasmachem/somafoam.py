@@ -1,4 +1,4 @@
-"""Write a chemistry set into a SOMAFOAM case (somaFoam, dbdFoam).
+"""Write a chemistry set into a SOMAFOAM case (somaFoam).
 
     from plasmachem import load, somafoam
     somafoam.write("case", load("air_ozone_nox"), p=101325, Tg=300)

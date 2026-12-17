@@ -1,6 +1,6 @@
 # Plasma chemistry database
 
-This folder holds the plasma chemistries used with SOMAFOAM (somaFoam, dbdFoam) and with the OpenFOAM-10 plasma solvers
+This folder holds the plasma chemistries used with SOMAFOAM (somaFoam) and with the OpenFOAM-10 plasma solvers
 (plasmaFoam_HB_log). Each chemistry is kept once, as data, in `sets/<name>/`, and the Python package
 `scripts/plasmachem` writes it into a case in the format of either code. Cases should therefore never carry a hand-edited
 `reactions` or `chemistryProperties` file: they are made from a set, and a change of the chemistry is made in the set.

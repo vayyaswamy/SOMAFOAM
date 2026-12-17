@@ -1,8 +1,8 @@
-# dbdFoam
+# somaFoam features
 
-somaFoam with the additions used for the atmospheric-pressure dielectric barrier discharge (DBD) and ozone work.
-Every addition is off unless its controlDict dictionary (or `0/<dielectric>/sigma`) is present, and with all of them
-off dbdFoam gives the same fields and electrode currents as somaFoam.
+Additions to somaFoam made for the atmospheric-pressure dielectric barrier discharge (DBD) and ozone work.
+Every addition is off unless its controlDict dictionary (or `0/<dielectric>/sigma`) is present. With all of them
+off, somaFoam gives the same fields and electrode currents as before they were added.
 
 | feature | switch | file |
 |---|---|---|

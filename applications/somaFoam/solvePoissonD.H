@@ -44,10 +44,23 @@
         forAll(dielectricRegions, i)
         {
 
-            phiEqns.set(i+1, new fvScalarMatrix
-            (
-                fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
-            ));
+            {
+                fvScalarMatrix* dEqn = new fvScalarMatrix
+                (
+                    fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
+                );
+
+                if (lossyD[i])
+                {
+                    // free charge of the lossy dielectric: laplacian(eps, Phi) == -rhoD
+                    scalarField& src = dEqn->source();
+                    const scalarField& rr = rhoD[i].internalField();
+                    const scalarField& vv = dielectricRegions[i].V();
+                    forAll(src, c) { src[c] -= rr[c]*vv[c]; }
+                }
+
+                phiEqns.set(i+1, dEqn);
+            }
         }
 
 
@@ -80,10 +93,23 @@
         forAll(dielectricRegions, i)
         {
 
-            phiEqns.set(i+1, new fvScalarMatrix
-            (
-                fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
-            ));
+            {
+                fvScalarMatrix* dEqn = new fvScalarMatrix
+                (
+                    fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
+                );
+
+                if (lossyD[i])
+                {
+                    // free charge of the lossy dielectric: laplacian(eps, Phi) == -rhoD
+                    scalarField& src = dEqn->source();
+                    const scalarField& rr = rhoD[i].internalField();
+                    const scalarField& vv = dielectricRegions[i].V();
+                    forAll(src, c) { src[c] -= rr[c]*vv[c]; }
+                }
+
+                phiEqns.set(i+1, dEqn);
+            }
         }
 
 
@@ -115,10 +141,23 @@
         {
             epsD[i].correctBoundaryConditions();
 
-            phiEqns.set(i+1, new fvScalarMatrix
-            (
-                fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
-            ));
+            {
+                fvScalarMatrix* dEqn = new fvScalarMatrix
+                (
+                    fvm::laplacian(epsD[i], PhiD[i], "laplacian(eps,Phi)")
+                );
+
+                if (lossyD[i])
+                {
+                    // free charge of the lossy dielectric: laplacian(eps, Phi) == -rhoD
+                    scalarField& src = dEqn->source();
+                    const scalarField& rr = rhoD[i].internalField();
+                    const scalarField& vv = dielectricRegions[i].V();
+                    forAll(src, c) { src[c] -= rr[c]*vv[c]; }
+                }
+
+                phiEqns.set(i+1, dEqn);
+            }
         }
 
         phiEqns.solve();

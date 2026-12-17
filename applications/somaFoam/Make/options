@@ -1,4 +1,6 @@
 EXE_INC = \
+    -Ifeatures \
+    -I$(LIB_SRC)/ODE/lnInclude \
     -Iflow \
     -I$(LIB_SRC)/turbulenceModels \
     -I$(LIB_SRC)/turbulenceModels/compressible/turbulenceModel \

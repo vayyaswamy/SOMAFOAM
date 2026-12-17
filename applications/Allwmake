@@ -5,7 +5,8 @@ set -x
 
 wmake plasmaMultiRegionFoam
 wmake somaFoam
-wmake dbdFoam
+# dbdFoam was merged into somaFoam; the old name stays as a link for existing scripts
+ln -sf somaFoam "$FOAM_APPBIN/dbdFoam"
 wmake verification/mmsPlasma2D
 wmake verification/icpFieldTest
 wmake all mesh

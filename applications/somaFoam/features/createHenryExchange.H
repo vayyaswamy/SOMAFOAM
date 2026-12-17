@@ -1,5 +1,5 @@
 // Henry's-law exchange of a well-stirred liquid (0D) with the gas above it
-// (dbdFoamLiq only; henryExchange.H, henryDeltaT.H).  For every listed
+// (henryExchange.H, henryDeltaT.H).  For every listed
 // aqueous species i with gas partner density n_g(t) at the interface
 //
 //   d n_i/dt = (A/V) k_t (n_g(t) - n_i/H),   1/k_t = 4/(gamma vbar) + Delta/D_g

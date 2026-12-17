@@ -13,6 +13,7 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
+#include "Tuple2.H"
 #include "coupledFvMatrices.H"
 #include "regionCouplePolyPatch.H"
 #include "multivariateScheme.H"
@@ -40,6 +41,9 @@ Description
 #include "solverTimers.H"
 #include "photoionization.H"
 #define SOMAFOAM_PHOTOIONIZATION    // plasmaEqn.H corrects photo
+#include "ODEChemistryModel.H"
+#include "psiChemistryModel.H"
+#include "thermoPhysicsTypes.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -107,6 +111,14 @@ int main(int argc, char *argv[])
         #include "createDielectricFields.H"
         #include "createTotalCurrentFields.H"
         #include "createPlasmaPower.H"
+        #include "createCycleJump.H"
+        #include "createSlowJump.H"
+        #include "createResidence.H"
+        #include "createHenryExchange.H"
+        #include "createGasHeating.H"
+        #include "createRateTally.H"
+        #include "createReplay.H"
+        #include "createStepWindows.H"
         #include "createModeDiagnostics.H"
 
         // Set when the plasma mesh changes (1D refinement)
@@ -555,6 +567,14 @@ int main(int argc, char *argv[])
                 #include "postStepTotalCurrent.H"
 
                 #include "postStepPlasmaPower.H"
+                #include "cycleJump.H"
+        #include "gasHeating.H"
+        #include "rateTally.H"
+                #include "slowJump.H"
+                #include "residence.H"
+                #include "henryExchange.H"
+                #include "replay.H"
+                #include "stepWindows.H"
 
                 #include "postStepModeDiagnostics.H"
 
@@ -615,6 +635,8 @@ int main(int argc, char *argv[])
 
                 deltaTNew = max(deltaTNew,deltaTMin);
 
+                #include "replayDeltaT.H"
+                #include "henryDeltaT.H"
                 runTime.setDeltaT(deltaTNew);
 
 
@@ -682,6 +704,13 @@ int main(int argc, char *argv[])
 
         // Step controls of the converged outer loop (plasmaConvergedStep.H)
         #include "createStepControls.H"
+        #include "createSlowJump.H"
+        #include "createResidence.H"
+        #include "createHenryExchange.H"
+        #include "createGasHeating.H"
+        #include "createRateTally.H"
+        #include "createReplay.H"
+        #include "createStepWindows.H"
 
         solverTimers::start = solverTimers::now();
 
@@ -775,6 +804,13 @@ int main(int argc, char *argv[])
             Info << "Mesh Size Reciprocal = " << gMax(meshSize) << endl;
         }
 
+            #include "gasHeating.H"
+            #include "rateTally.H"
+            #include "slowJump.H"
+            #include "residence.H"
+            #include "henryExchange.H"
+            #include "replay.H"
+            #include "stepWindows.H"
             #include "flowStep.H"
 
             scalar deltaTNew = MaxCo/(Cofactor+1e-10);
@@ -824,6 +860,8 @@ int main(int argc, char *argv[])
 
             deltaTNew = max(deltaTNew,deltaTMin);
 
+            #include "replayDeltaT.H"
+            #include "henryDeltaT.H"
             runTime.setDeltaT(deltaTNew);
 
             Info << "New timestep = " << runTime.deltaTValue() << endl;

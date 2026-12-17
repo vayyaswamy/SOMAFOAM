@@ -106,6 +106,15 @@ if (totalCurrent1D)
             sumLInvEps +=
                 mag((C[nei[facei]] - C[own[facei]]) & axis)
                /epsf.internalField()[facei];
+
+            if (lossyD[i])
+            {
+                const scalar ds = (C[nei[facei]] - C[own[facei]]) & axis;
+                const scalar a = sigmaD[i].internalField()[own[facei]], b = sigmaD[i].internalField()[nei[facei]];
+                const scalar sf = (a + b > 0) ? 2*a*b/(a + b) : 0.0;
+                const scalar jc = -sf*(PhiD[i].internalField()[nei[facei]] - PhiD[i].internalField()[own[facei]])/ds;
+                sumJcLInvEps += jc*mag(ds)/epsf.internalField()[facei];
+            }
         }
 
         forAll(dm.boundary(), patchi)
@@ -124,6 +133,14 @@ if (totalCurrent1D)
                 sumLInvEps +=
                     mag((p.Cf()[k] - C[fc[k]]) & axis)
                    /epsD[i].internalField()[fc[k]];
+
+                if (lossyD[i])
+                {
+                    const scalar ds = (p.Cf()[k] - C[fc[k]]) & axis;
+                    const scalar jc = -sigmaD[i].internalField()[fc[k]]
+                       *(PhiD[i].boundaryField()[patchi][k] - PhiD[i].internalField()[fc[k]])/ds;
+                    sumJcLInvEps += jc*mag(ds)/epsD[i].internalField()[fc[k]];
+                }
             }
         }
     }
