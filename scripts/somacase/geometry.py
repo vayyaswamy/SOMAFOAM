@@ -220,12 +220,30 @@ class Geometry:
         return "em"
 
     def _regions(self):
-        self.dname = {}
-        for s in self.shapes:
-            if s.material == "dielectric" and any(m is s for col in self.mat for m in col):
-                self.dname[s.name] = "dielectric_%d" % (len(self.dname) + 1)
-        # sub-blocks of every grid interval
+        # dielectric shapes that touch form one region (a layered barrier such as water on quartz), whose cells keep
+        # the epsr and sigma of their own shape
         nx, ny = len(self.mat), len(self.mat[0])
+        present = [s for s in self.shapes if s.material == "dielectric" and any(m is s for col in self.mat for m in col)]
+        root = {s.name: s.name for s in present}
+
+        def find(a):
+            while root[a] != a:
+                a = root[a]
+            return a
+        for i in range(nx):
+            for j in range(ny):
+                s = self.mat[i][j]
+                for a, b in ((i + 1, j), (i, j + 1)):
+                    n = self.mat[a][b] if a < nx and b < ny else None
+                    if s and n and s is not n and s.material == n.material == "dielectric":
+                        root[find(s.name)] = find(n.name)
+        self.dname, rname = {}, {}
+        for s in present:
+            r = find(s.name)
+            if r not in rname:
+                rname[r] = "dielectric_%d" % (len(rname) + 1)
+            self.dname[s.name] = rname[r]
+        # sub-blocks of every grid interval
 
         def wall(i, j, di, dj):
             """True when block (i, j) is plasma and its neighbour across (di, dj) is not plasma
@@ -276,8 +294,6 @@ class Geometry:
                     if not s or not n or s is n:
                         continue
                     pair = {s.material, n.material}
-                    if pair == {"dielectric"}:
-                        raise GeometryError("dielectrics %s and %s touch; give them one shape with one epsr" % (s.name, n.name))
                     if pair == {"plasma", "em"}:
                         raise GeometryError("plasma shape %s touches the em space %s; put a dielectric or metal between"
                                             % (s.name if s.material == "plasma" else n.name, n.name if n.material == "em" else s.name))
@@ -388,6 +404,31 @@ class Geometry:
                         if name:
                             P.setdefault(name, []).append(face)
         return V, blocks, P, ncells
+
+    def cell_shapes(self, region):
+        """Shape of every cell of a region, in the cell order of its blockMesh."""
+        nx, ny = len(self.mat), len(self.mat[0])
+        out = []
+        for (i, j) in [(i, j) for j in range(ny) for i in range(nx) if self.region_of(self.mat[i][j]) == region]:
+            for (_, ny_, _) in self.sub[1][j]:
+                for (_, nx_, _) in self.sub[0][i]:
+                    out += [self.mat[i][j]]*(nx_*ny_)
+        return out
+
+    def region_shapes(self, region):
+        """Dielectric shapes of a region; the first is the one that faces the plasma, when one does."""
+        sh = [s for s in self.shapes if s.material == "dielectric" and self.dname.get(s.name) == region]
+        nx, ny = len(self.mat), len(self.mat[0])
+
+        def faces_plasma(s):
+            for i in range(nx):
+                for j in range(ny):
+                    if self.mat[i][j] is s:
+                        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                            if 0 <= a < nx and 0 <= b < ny and self.mat[a][b] and self.mat[a][b].material == "plasma":
+                                return True
+            return False
+        return sorted(sh, key=lambda s: not faces_plasma(s))
 
     def regions(self):
         r = ["region0"] + sorted(set(self.dname.values()), key=lambda n: int(n.split("_")[1]))

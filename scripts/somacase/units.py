@@ -66,3 +66,38 @@ def duration(v, period=None):
                 raise ValueError("%r is given in cycles but the case has no drive frequency" % v)
             return float(m.group(1))*period
     return time(v)
+
+
+def volume(v):
+    """'1cm3', '2 mm3', '1L' or a number of m3."""
+    x, u = _split(v)
+    if u == "":
+        return x
+    if u in ("L", "l"):
+        return x*1e-3
+    if u.endswith("3"):
+        return x*length("1" + u[:-1])**3
+    raise ValueError("unknown volume unit in %r (use m3, cm3, mm3 or L)" % (v,))
+
+
+def area(v):
+    """'1cm2', '1 mm2' or a number of m2."""
+    x, u = _split(v)
+    if u == "":
+        return x
+    if u.endswith("2"):
+        return x*length("1" + u[:-1])**2
+    raise ValueError("unknown area unit in %r (use m2, cm2 or mm2)" % (v,))
+
+
+def energy_density(v):
+    """'213 J/m3', '0.2 J/L', '1 mJ/cm3' or a number of J/m3."""
+    x, u = _split(v)
+    if u == "":
+        return x
+    if "/" not in u:
+        raise ValueError("energy density %r needs a unit such as J/m3, J/L or mJ/cm3" % (v,))
+    e, vol = u.split("/", 1)
+    if not e.endswith("J") or e[:-1] not in PREFIX:
+        raise ValueError("unknown energy unit in %r" % (v,))
+    return x*PREFIX[e[:-1]]/volume("1" + vol)

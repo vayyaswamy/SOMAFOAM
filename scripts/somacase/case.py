@@ -141,6 +141,8 @@ class Case:
         self.regions = {}          # region -> {patch: type}
         self.dshape = {}           # dielectric region -> {name, epsr, sigma}
         self.first_cell = None
+        if str((self.cfg.get("geometry") or {}).get("type", "")).upper() == "0D":
+            return self._mesh_0d(self.cfg["geometry"])
         if self.cfg.get("geometry"):
             g = geom.Geometry(self.cfg["geometry"], with_em=bool(self.cfg.get("icp")))
             g.write(self.out)
@@ -148,17 +150,25 @@ class Case:
             self.first_cell = g.first
             for r in g.regions():
                 self.regions[r] = {n: (t if isinstance(t, str) else "regionCouple") for n, t in g.patches(r).items()}
-            for s in g.shapes:
-                if s.material == "dielectric" and s.name in g.dname:
-                    self.dshape[g.dname[s.name]] = {"name": s.name, "epsr": float(s.props["epsr"]),
-                                                    "sigma": float(s.props.get("sigma", 0) or 0)}
+            for r in sorted(set(g.dname.values())):
+                sh = g.region_shapes(r)
+                ep = lambda x: float(x.props["epsr"])
+                sg = lambda x: float(x.props.get("sigma", 0) or 0)
+                d = {"name": sh[0].name, "names": [x.name for x in sh], "epsr": ep(sh[0]), "sigma": max(map(sg, sh))}
+                if len(sh) > 1:
+                    # a layered dielectric: epsr and sigma per cell, in blockMesh order
+                    cs = g.cell_shapes(r)
+                    d["cells"] = ([ep(x) for x in cs], [sg(x) for x in cs])
+                    d["layers"] = ", ".join("%s (eps_r %g, sigma %g S/m)" % (x.name, ep(x), sg(x)) for x in sh)
+                self.dshape[r] = d
             self.kind = g.kind
             self.depth = g.depth
-            self.thick = {"region0": None}
+            self.thick = {"region0": None}     # 1D: gap length, and sum of t/eps_r of each dielectric region
             if g.kind == "1D":
                 for s in g.shapes:
                     if s.material == "dielectric":
-                        self.thick[g.dname[s.name]] = s.rect[3] - s.rect[2]
+                        r = g.dname[s.name]
+                        self.thick[r] = self.thick.get(r, 0) + (s.rect[3] - s.rect[2])/float(s.props["epsr"])
                     elif s.material == "plasma":
                         self.thick["region0"] = (self.thick["region0"] or 0) + s.rect[3] - s.rect[2]
             return
@@ -179,6 +189,79 @@ class Case:
             self.regions["em"] = self._copy_mesh(m["em"], "em")
         self.first_cell = units.length(m["firstCell"]) if m.get("firstCell") else None
         self._allmesh_user(m)
+
+    def _mesh_0d(self, g):
+        """One cell with empty faces; its volume is the gas volume of the power drive."""
+        if g.get("volume") is not None:
+            V = units.volume(g["volume"])
+        else:
+            V = units.length(g.get("gap", "1mm"))*units.area(g.get("area", "1mm2"))
+        L = V**(1.0/3)
+        bm = fd.parse("""convertToMeters %.10g;
+vertices ( (0 0 0) (1 0 0) (1 1 0) (0 1 0) (0 0 1) (1 0 1) (1 1 1) (0 1 1) );
+blocks ( hex (0 1 2 3 4 5 6 7) (1 1 1) simpleGrading (1 1 1) );
+edges ();
+boundary ( walls { type empty; faces ( (0 4 7 3) (2 6 5 1) (1 5 4 0) (3 7 6 2) (0 3 2 1) (4 5 6 7) ); } );
+mergePatchPairs ();""" % L)
+        os.makedirs(self.c("constant", "polyMesh"), exist_ok=True)
+        fd.write(self.c("constant", "polyMesh", "blockMeshDict"), bm, obj="blockMeshDict")
+        with open(self.c("Allmesh"), "w") as f:
+            f.write("#!/bin/sh\ncd ${0%/*} || exit 1\nblockMesh > log.blockMesh 2>&1 || { tail log.blockMesh; exit 1; }\n")
+        os.chmod(self.c("Allmesh"), 0o755)
+        self.regions = {"region0": {"walls": "empty"}}
+        self.kind, self.depth, self.thick, self.volume = "0D", L, {}, V
+        self.info.append("0D: one cell of %.4g m3" % V)
+
+    # 0D drive ------------------------------------------------------------------------
+    def drive0d(self):
+        """zeroDDrive of a 0D case and its stepWindows, from the drive: section.
+        pulses: {frequency, energy (per gas volume), width, shape triangle|square}  -> power table of one period
+        power: constant W/m3, or {table: [[t, W/m3], ...], period}                  -> power
+        reducedField: Td, or {table: [[t, Td], ...], period}                         -> reducedField
+        electronTemperature: K, or {table, period}                                   -> electronTemperature"""
+        d = self.cfg.get("drive") or {}
+        V = self.volume
+        zd = fd.FoamDict()
+        win, T, dton = None, None, None
+        if d.get("pulses"):
+            pu = d["pulses"]
+            f = units.frequency(pu["frequency"]); T = 1/f
+            E = units.energy_density(pu["energy"]); w = units.time(pu.get("width", "10ns"))
+            ts = w                                  # the pulse starts one width after the period begins
+            if pu.get("shape", "triangle") == "triangle":
+                Pk = 2*E*V/w
+                tab = [(0, 0), (ts, 0), (ts + w/2, Pk), (ts + w, 0), (T, 0)]
+            else:
+                Pk = E*V/w
+                tab = [(0, 0), (ts, 0), (ts*(1 + 1e-6), Pk), (ts + w, Pk), ((ts + w)*(1 + 1e-6), 0), (T, 0)]
+            mode = "power"
+            dton = w/20
+            win = (ts - w/10, ts + w + units.time(pu.get("afterglow", "10ns")))
+            self.info.append("0D drive: %s pulses of %g J/m3 (%.4g J in %.4g m3), width %g s, %g Hz; mean %.4g W/cm3"
+                             % (pu.get("shape", "triangle"), E, E*V, V, w, f, E*f*1e-6))
+        else:
+            mode = next((k for k in ("power", "reducedField", "electronTemperature") if d.get(k) is not None), None)
+            if not mode:
+                raise CaseError("a 0D case needs drive: pulses, power, reducedField or electronTemperature")
+            v = d[mode]
+            conv = {"power": lambda x: float(x)*V, "reducedField": float, "electronTemperature": units.temperature}[mode]
+            if isinstance(v, dict):
+                tab = [(units.time(t), conv(y)) for t, y in v["table"]]
+                if v.get("period"):
+                    T = units.time(v["period"])
+            else:
+                tab = [(0, conv(v))]
+        zd["mode"] = mode
+        if mode == "power":
+            zd["volume"] = "%.10g" % V
+            zd["maxReducedField"] = "%g" % float(d.get("maxReducedField", 400))
+        zd["coupled"] = "yes" if d.get("coupled", True) else "no"
+        zd["relTol"] = "%g" % float(d.get("relTol", 1e-3))
+        if T:
+            zd["period"] = "%.10g" % T
+        zd["table"] = "( %s )" % " ".join("(%.10g %.8g)" % x for x in tab)
+        self.period0d, self.window0d, self.dton0d = T, win, dton
+        return zd
 
     def _copy_mesh(self, src, region):
         src = os.path.join(self.src, src)
@@ -286,6 +369,26 @@ class Case:
         cs = db.load(name, g.get("variant"), tuple(g.get("options") or ()))
         self.cs = cs
         init = dict(self.P["initial"], **{k: float(v) for k, v in (g.get("initial") or {}).items()})
+        # evolving feed gases: solved species, explicit in every reaction (not folded into the rates), so that
+        # what the chemistry makes from them is taken out of them; at least one background gas stays fixed
+        ev = list(g.get("evolving") or [])
+        if ev:
+            bad = [x for x in ev if x not in cs.background]
+            if bad:
+                raise CaseError("gas: evolving %s: not background gases of %s (%s)" % (", ".join(bad), name, ", ".join(cs.background)))
+            keep = [x for x in cs.background if x not in ev]
+            if not keep:
+                raise CaseError("gas: evolving must leave one background gas fixed (the closure gas), e.g. N2")
+            nosd = [x for x in ev if not cs.species[x].D]
+            if nosd:
+                raise CaseError("gas: evolving %s: no diffusion coefficient in species.csv" % ", ".join(nosd))
+            fr = cs.fractions(g.get("composition"))
+            N = self.p/(1.380649e-23*self.Tg)
+            for x in ev:
+                init.setdefault(x, fr.get(x, 0.0)*N)
+            cs.background = keep
+            self.info.append("evolving feed gases %s (solved, start at %s m-3); fixed background %s"
+                             % (", ".join(ev), ", ".join("%.4g" % init[x] for x in ev), ", ".join(keep)))
         self.n_e0 = float(init.pop("electron"))
         default = float(init.pop("default"))
         os.makedirs(self.c("0"), exist_ok=True)
@@ -309,7 +412,9 @@ class Case:
     def spec(self, region, patch):
         """Case-file entry of a patch: by its mesh name, or for an interface by the dielectric's name."""
         if region == "region0" and patch.startswith("dielectric_") and patch in self.dshape:
-            return self.patches_cfg.get(self.dshape[patch]["name"]) or self.patches_cfg.get(patch) or {}
+            d = self.dshape[patch]
+            return (next((self.patches_cfg[n] for n in d.get("names", [d["name"]]) if self.patches_cfg.get(n)), None)
+                    or self.patches_cfg.get(patch) or {})
         if region.startswith("dielectric_") and patch.startswith("plasma_"):
             return {}
         return self.patches_cfg.get(patch) or {}
@@ -336,6 +441,11 @@ class Case:
                 "Tse": float(s.get("Tse", 1000.0)),
                 "ionSeec": float(s.get("ionSeec", s.get("seec", self.P["seec"][kind])))}
 
+    def seed_ion(self):
+        d = self.cfg.get("drive") or {}
+        return d.get("seedIon") or next((x for x in ("O2p", "N2p", "O2p1", "N2p1") if x in self.species),
+                                        next((x for x in self.species if self.charge.get(x, 0) > 0), None))
+
     def plasma_patches(self):
         return self.regions["region0"]
 
@@ -355,6 +465,9 @@ class Case:
             path = self.c("0", s)
             q = -1 if s == "electron" else self.charge.get(s, 0)
             internal = self.n_e0 if s == "electron" else self._internal(path)
+            if self.kind == "0D" and s == self.seed_ion():
+                cur = float(str(internal).split()[-1])
+                internal = max(cur, self.n_e0)                 # a neutral seed plasma
             def fn(n, role, s=s, q=q):
                 e = self.emission("region0", n, role)
                 if role in ("symmetry", "insulator") or (role == "open" and q == 0):
@@ -425,13 +538,19 @@ class Case:
                 out_eps[n] = _bf({"type": "zeroGradient"})
                 out_phi[n] = phi(n, role, r)
             _field(self.c("0", r, "Phi"), "uniform %g" % phi0, out_phi)
-            _field(self.c("0", r, "epsilon"), "uniform " + epsv, out_eps)
+            cells = d.get("cells")
+            nonu = lambda v: "nonuniform List<scalar> %d\n(\n%s\n)" % (len(v), "\n".join("%.6g" % x for x in v))
+            _field(self.c("0", r, "epsilon"), nonu([e*EPS0 for e in cells[0]]) if cells else "uniform " + epsv, out_eps)
+            if cells:
+                self.info.append("layered dielectric %s: %s; epsilon and sigma per cell" % (r, d["layers"]))
             if d["sigma"]:
                 sg = {n: (geo_bc(t) if t in GEOMETRIC else _bf({"type": "calculated", "value": "uniform %g" % d["sigma"]}))
                       for n, t in pt.items()}
-                _field(self.c("0", r, "sigma"), "uniform %g" % d["sigma"], sg, dims="[0 0 0 0 0 0 0]")
-                self.info.append("lossy dielectric %s: sigma %g S/m (relaxation time %.3g s)"
-                                 % (d["name"], d["sigma"], d["epsr"]*EPS0/d["sigma"]))
+                _field(self.c("0", r, "sigma"), nonu(cells[1]) if cells else "uniform %g" % d["sigma"], sg,
+                       dims="[0 0 0 0 0 0 0]")
+                if not cells:
+                    self.info.append("lossy dielectric %s: sigma %g S/m (relaxation time %.3g s)"
+                                     % (d["name"], d["sigma"], d["epsr"]*EPS0/d["sigma"]))
         # ICP field region
         if "em" in self.regions:
             for n_ in ("AR", "AI"):
@@ -452,7 +571,7 @@ class Case:
             u = (s or {}).get("uptake")
             if not u:
                 continue
-            patch = next((r for r, d in self.dshape.items() if d["name"] == name), name)
+            patch = next((r for r, d in self.dshape.items() if name in d.get("names", [d["name"]])), name)
             sp = list(UPTAKE)[:4] if u == "default" else (list(u) if not isinstance(u, dict) else list(u))
             if self.first_cell is None:
                 raise CaseError("uptake at %s needs the first wall cell (geometry wall.first or mesh firstCell)" % name)
@@ -488,6 +607,8 @@ class Case:
         return out
 
     def frequency(self):
+        if self.kind == "0D":
+            return 1/self.period0d if getattr(self, "period0d", None) else None
         for _, _, d in self.drives():
             if d.get("frequency"):
                 return units.frequency(d["frequency"])
@@ -503,7 +624,7 @@ class Case:
         f = self.frequency()
         if self.kind != "1D" or not f:
             return None
-        L = (self.thick.get("region0") or 0) + sum(self.thick[r]/self.dshape[r]["epsr"] for r in self.dshape if r in self.thick)
+        L = (self.thick.get("region0") or 0) + sum(self.thick[r] for r in self.dshape if r in self.thick)
         return EPS0*self.column_area()*2*math.pi*f*V0/L
 
     def amplitude(self):
@@ -646,6 +767,26 @@ class Case:
             for k, key in (("dt", "deltaT"), ("dtMin", "deltaTMin"), ("dtMax", "deltaTMax")):
                 if n.get(k) is not None:
                     cd[key] = _num(units.time(n[k]))
+        if self.kind == "0D":
+            # fine steps dtOn on the pulse, coarse steps dtOff between pulses (stepWindows)
+            d0 = self.cfg.get("drive") or {}
+            dton = units.time(n.get("dtOn", self.dton0d or 1e-9))
+            dtoff = units.time(n.get("dtOff", n.get("dtMax", T/20 if T else 1e-7)))
+            cd["deltaT"] = _num(dton)
+            cd["deltaTMin"] = _num(units.time(n.get("dtMin", 1e-13)))
+            cd["deltaTMax"] = _num(dtoff if self.window0d else dton)
+            for k_ in ("deltaTMaxDischarge", "dischargeCurrent"):
+                if k_ in cd:
+                    del cd[k_]
+            if self.window0d:
+                sw = fd.FoamDict()
+                for k_, x in (("active", "yes"), ("period", "%.10g" % T), ("dtOn", _num(dton)), ("dtOff", _num(dtoff)),
+                              ("seedFloor", "%g" % float(d0.get("seed", 1e14))), ("seedIon", self.seed_ion()),
+                              ("windows", "((%.10g %.10g))" % self.window0d)):
+                    sw[k_] = x
+                cd["stepWindows"] = sw
+                self.info.append("0D steps: %g s on the pulse window %g-%g s, %g s between pulses; electron floor %g m-3"
+                                 % (dton, self.window0d[0], self.window0d[1], dtoff, float(d0.get("seed", 1e14))))
         if n.get("maxCo") is not None:
             cd["MaxCo"] = _num(float(n["maxCo"]))
         # electrode currents of every metal electrode and interface
@@ -653,6 +794,10 @@ class Case:
         vi = ([p for p, t in pp_ if self.role("region0", p, t) in ("electrode", "ground")] +
               [p for p, t in pp_ if self.role("region0", p, t) == "interface"])
         vi = [p for p in vi if not (p in ("wall", "walls"))] or vi
+        if self.kind == "0D":
+            for k, v in list(cd.sub("functions").items()):
+                if isinstance(v, fd.FoamDict) and v.get("type") in ("electrodeVoltageCurrent", "fieldAverage"):
+                    del cd["functions"][k]
         for k, v in cd.sub("functions").items():
             if isinstance(v, fd.FoamDict) and v.get("type") == "electrodeVoltageCurrent":
                 v["patches"] = "(%s)" % " ".join(vi)
@@ -673,6 +818,17 @@ class Case:
             fns["fieldAverage1"] = fa
         if out.get("plasmaPower", self.P["plasmaPower"]):
             cd["plasmaPowerOutput"] = "yes"
+        if self.kind == "0D":
+            pr = cd.sub("functions").sub("cellProbe")
+            pr["type"] = "probes"
+            pr["functionObjectLibs"] = '("libsampling.so")'
+            pr["outputControl"] = "timeStep"
+            pr["outputInterval"] = "%d" % int(out.get("probeEvery", 1))
+            c = self.depth/2
+            pr["probeLocations"] = "((%.10g %.10g %.10g))" % (c, c, c)
+            pr["fields"] = "(%s)" % " ".join(out.get("fields") or (["N_" + x for x in self.species if x not in self.background]
+                                                                  + ["Te", "T"]))
+            self.info.append("0D history: cellProbe/0/<field> every %d steps" % int(out.get("probeEvery", 1)))
         if out.get("probes"):
             pr = cd.sub("functions").sub("probes")
             pr["type"] = "probes"
@@ -693,7 +849,7 @@ class Case:
             for m_ in range(1, max(nd, len(have)) + 1):
                 if "Phi" + "_Phi"*m_ not in sol:
                     sol["Phi" + "_Phi"*m_] = base.copy() if isinstance(base, fd.FoamDict) else base
-        if self.cfg.get("models", {}).get("photoionization", self.P["photoionization"]) and "Sph" not in sol:
+        if self.photoionization() and "Sph" not in sol:
             sol.insert(0, "Sph", fd.parse("x { solver PCG; preconditioner Cholesky; tolerance 1e-10; relTol 1e-6; maxIter 500; }")["x"])
         pim = fs.sub("PIMPLE")
         if n.get("outerIterations") is not None:
@@ -718,7 +874,11 @@ class Case:
             dp = self.dict_from_profile("system/decomposeParDict")
             dp["numberOfSubdomains"] = np_
             dp["method"] = "simple"
-            dp["simpleCoeffs"] = fd.parse("x { n (%d 1 1); delta 0.001; }" % np_)["x"]
+            # strips across the column (1D: along y; 2D: along x) cut every region at the same places;
+            # stripAxis is read by somafoam run --np, decomposePar ignores it
+            ax = 1 if self.kind == "1D" else 0
+            n = ["1", "1", "1"]; n[ax] = str(np_)
+            dp["simpleCoeffs"] = fd.parse("x { n (%s); delta 0.001; stripAxis %d; }" % (" ".join(n), ax))["x"]
             zones = (["plasma_%s_Zone" % k.split("_")[1] for k in sorted(self.dshape)] if r == "region0" else
                      ["dielectric_%s_Zone" % r.split("_")[1]] if r.startswith("dielectric") else [])
             if zones:
@@ -738,12 +898,14 @@ class Case:
         # electroMagnetics
         em = self.dict_from_profile("constant/electroMagnetics")
         em["solutionDomain"] = "plasmaDielectric" if self.dshape else "plasma"
+        if self.kind == "0D":
+            em["poissonEquationSolver"] = "none"      # one cell: the drive sets the field
         if self.cfg.get("icp"):
             self._icp(em)
         self.write_dict("constant/electroMagnetics", em)
         for f_ in ("chemistryProperties", "thermophysicalProperties"):
             self.write_dict("constant/" + f_, self.dict_from_profile("constant/" + f_))
-        if self.cfg.get("models", {}).get("photoionization", self.P["photoionization"]):
+        if self.photoionization():
             self._photoionization()
 
     def plasma_properties(self):
@@ -761,6 +923,9 @@ class Case:
             e["ion"] = m["ionTemperature"]
         if m.get("electronBoltzmann") is not None:
             pp["electronBoltzmann"] = "yes" if m["electronBoltzmann"] else "no"
+        if self.kind == "0D":
+            pp["plasmaModel"] = "zeroD<constGasThermoPhysics>"
+            pp["zeroDDrive"] = self.drive0d()
         lim = (self.cfg.get("numerics") or {}).get("densityFloor")
         if lim is not None:
             pp.sub("limits")["densityFloor"] = "%g" % float(lim)
@@ -783,6 +948,9 @@ class Case:
         if "backgroundGas" in e:
             e["backgroundGas"] = self.background[0]
         self.write_dict("constant/plasmaProperties", pp)
+
+    def photoionization(self):
+        return self.kind != "0D" and (self.cfg.get("models") or {}).get("photoionization", self.P["photoionization"])
 
     def _photoionization(self):
         rates = []
@@ -912,7 +1080,7 @@ class Case:
         for name, s in self.patches_cfg.items():
             for field, bc in ((s or {}).get("bc") or {}).items():
                 for r, pt in self.regions.items():
-                    pname = next((k for k, d in self.dshape.items() if d["name"] == name), name) if r == "region0" else name
+                    pname = next((k for k, d in self.dshape.items() if name in d.get("names", [d["name"]])), name) if r == "region0" else name
                     if pname in pt:
                         OVERRIDE.setdefault((r, field), {})[pname] = bc
         self.plasma_properties()

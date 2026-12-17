@@ -45,15 +45,37 @@ wall, and writes one block mesh per region and an `Allmesh` script.
       depth: 1mm                  # thickness in the empty direction (1D, planar)
       grid: {r: [{to: 1.5cm, cells: 5}, {to: 10cm, cells: 14, grading: 0.02}], z: [...]}   # explicit grid lines
 
-Materials: `plasma` (the discharge, one region however many shapes), `dielectric` (each shape its
-own region `dielectric_N`, with `epsr` and optionally `sigma` [S/m] for a lossy barrier), `metal` (not
+Materials: `plasma` (the discharge, one region however many shapes), `dielectric` (a region
+`dielectric_N`, with `epsr` and optionally `sigma` [S/m] for a lossy barrier), `metal` (not
 meshed; its faces are a patch named after the shape), `em` (ICP only). A shape may set `cell` or
 `cells` (a fixed count across it). Patch names: a metal face takes the metal's name, a domain edge
 the name under `boundaries`, a plasma-dielectric interface is addressed by the dielectric's name.
 
+Dielectric shapes that touch form one region whose cells keep the `epsr` and `sigma` of their own
+shape, written as nonuniform `epsilon` and `sigma` fields, so that a layered barrier such as water on a
+quartz plate is two shapes or two layers. The interface with the plasma is then addressed by the name of
+any of its shapes, and the epsilon of the interface is that of the shape that faces the plasma.
+
 1D: `layers` from the bottom up, each `{name, material, thickness, cells or cell, epsr, sigma}`,
 and `ends: [bottom, top]` for the names of the two ends. y = 0 is the bottom of the first plasma
 layer.
+
+0D: one well-stirred cell, set by its gas volume, and a `drive:` section instead of driven patches.
+
+    geometry: {type: 0D, gap: 1mm, area: 1cm2}     # or volume: 0.1cm3
+    drive:
+      pulses: {frequency: 1kHz, energy: 100J/m3, width: 10ns, shape: triangle}   # energy per gas volume
+      # power: 1e5                                 W/m3, or {table: [[0, 0], [1us, 1e6], ...], period: 1ms}
+      # reducedField: 120                          Td, or {table: ..., period: ...}
+      # electronTemperature: 3eV                   or {table: ..., period: ...}
+      seed: 1e14                                   # electron floor [m-3], with the same density of seedIon
+      maxReducedField: 400                         # cap of E/N in the power drive [Td]
+      relTol: 1e-3                                 # tolerance of the coupled implicit step
+
+With `pulses`, a `cycle` in `run` is one pulse period, steps of width/20 are taken from just before
+each pulse to 10 ns after it (`numerics: dtOn`, `afterglow` in `pulses`), and steps of a twentieth of
+the period between pulses (`numerics: dtOff`). The history of every solved species, Te and T is written
+to `cellProbe/0/<field>`, every `output: probeEvery` steps.
 
 ## mesh (instead of geometry)
 
@@ -77,10 +99,18 @@ SOMAFOAM convention after the conversion (`fixMesh.py`, called by `Allmesh`).
       pressure: 1atm
       temperature: 300K
       composition: {N2: 0.79, O2: 0.21}
+      evolving: [O2]              # feed gases that are solved and consumed (default: all background gases fixed)
       initial: {electron: 1e10, default: 1e4, O3: 1e18}    # [1/m3]; default applies to every other solved species
       electronTemperature: 1eV    # initial Te
 
 How the pressure and temperature enter the chemistry is described in `chemistry/README.md`.
+
+The background gases of a set (N2 and O2 in air, also H2O in humid air) are held at x p/(kB Tg) and folded
+into the rate coefficients, so what the chemistry makes from them is not taken out of them. This is accurate
+while the products stay well below the feed gas (O3 under about 1 % of O2, roughly up to some hundred J/L). A gas
+listed under `evolving` is instead a solved species that starts at its feed density and stays explicit in every
+reaction; only the third body M is folded with the total density. One background gas must stay fixed as the
+closure gas of the mass fractions, normally N2, whose loss to NOx is negligible.
 
 ## patches
 
