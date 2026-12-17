@@ -192,7 +192,14 @@ def plan_steps(case, np_):
     if np_ > 1:
         steps.append(("decomposePar", "decomposePar -force"))
         for r in regions + (["em"] if os.path.isdir(os.path.join(case, "constant", "em")) else []):
-            steps.append(("decomposePar." + r, "decomposePar -force -region " + r))
+            # decomposePar of foam-extend 4.0 reads system/decomposeParDict also with -region, so the region's own
+            # dictionary (its globalFaceZones) is put in place for the step and the plasma one restored after it
+            reg = "system/%s/decomposeParDict" % r
+            steps.append(("decomposePar." + r,
+                          "if [ -f %s ]; then cp system/decomposeParDict system/decomposeParDict.region0 && cp %s "
+                          "system/decomposeParDict; fi; decomposePar -force -region %s; rc=$?; "
+                          "[ -f system/decomposeParDict.region0 ] && mv system/decomposeParDict.region0 "
+                          "system/decomposeParDict; exit $rc" % (reg, reg, r)))
         steps.append((app, "mpirun -np %d %s -parallel" % (np_, app)))
     else:
         steps.append((app, app))
@@ -205,21 +212,30 @@ def set_end_time(case, t):
     s, n = re.subn(r"^(\s*endTime\s+)[^;]+;", r"\g<1>%s;" % t, s, flags=re.M)
     if not n:
         sys.exit("no endTime entry in " + p)
-    # write the fields at the new end time, whatever the write interval was
-    s = re.sub(r"^(\s*writeControl\s+)[^;]+;", r"\g<1>runTime;", s, flags=re.M)
+    # write the fields at the new end time, whatever the write interval was; adjustableRunTime clips the last
+    # step onto endTime (with runTime the loop can stop up to half a step short of it and write nothing)
+    s = re.sub(r"^(\s*writeControl\s+)[^;]+;", r"\g<1>adjustableRunTime;", s, flags=re.M)
     s = re.sub(r"^(\s*writeInterval\s+)[^;]+;", r"\g<1>%s;" % t, s, flags=re.M)
     open(p, "w").write(s)
 
 
 def set_decomposition(case, np_):
-    p = os.path.join(case, "system", "decomposeParDict")
-    if not os.path.isfile(p):
+    """Set np_ subdomains in the decomposeParDict of every region. Strips written by somacase (simpleCoeffs with
+    stripAxis) stay strips along the same axis, so the regions keep matching cuts; a simple split without stripAxis
+    and scotch, which foam-extend 4.0 lacks, become metis."""
+    p0 = os.path.join(case, "system", "decomposeParDict")
+    if not os.path.isfile(p0):
         sys.exit("parallel run needs system/decomposeParDict in " + case)
-    s = open(p).read()
-    s = re.sub(r"^(\s*numberOfSubdomains\s+)\d+\s*;", r"\g<1>%d;" % np_, s, flags=re.M)
-    if re.search(r"^\s*method\s+simple\s*;", s, re.M):
-        s = re.sub(r"^(\s*method\s+)simple\s*;", r"\g<1>scotch;", s, flags=re.M)
-    open(p, "w").write(s)
+    for p in [p0] + sorted(glob.glob(os.path.join(case, "system", "*", "decomposeParDict"))):
+        s = open(p).read()
+        s = re.sub(r"^(\s*numberOfSubdomains\s+)\d+\s*;", r"\g<1>%d;" % np_, s, flags=re.M)
+        ax = re.search(r"stripAxis\s+(\d)\s*;", s)
+        if ax and re.search(r"^\s*method\s+simple\s*;", s, re.M):
+            n = ["1", "1", "1"]; n[int(ax.group(1))] = str(np_)
+            s = re.sub(r"(simpleCoeffs\s*\{[^}]*?\bn\s*)\([^)]*\)", r"\g<1>(%s)" % " ".join(n), s, count=1)
+        else:
+            s = re.sub(r"^(\s*method\s+)(simple|scotch)\s*;", r"\g<1>metis;", s, flags=re.M)
+        open(p, "w").write(s)
 
 
 # --------------------------------------------------------------------------- commands
@@ -331,12 +347,12 @@ def cmd_run(a):
             print("Case     %s\nRun dir  %s\nSteps:\n  somafoam setup (case.yaml -> %s)\n  bash ./Allmesh\n  somaFoam" % (y, out, out))
             return 0
         a.case, a.in_place = out, True
-        if a.np == 1:
+        if a.np is None:
             a.np = int((cfg.get("run") or {}).get("np", 1))
         a.steps = True
     src = resolve_case(a.case)
     dst = src if a.in_place else run_dir_for(src, a)
-    np_ = a.np
+    np_ = a.np or 1
     if not a.in_place:
         if os.path.exists(dst):
             if not a.force:
@@ -366,11 +382,7 @@ def cmd_run(a):
     if a.end_time:
         set_end_time(dst, a.end_time)
     if np_ > 1:
-        set_decomposition(dst, np_)
-        for r in dielectric_regions(dst):
-            rp = os.path.join(dst, "system", r, "decomposeParDict")
-            if os.path.isfile(rp):
-                shutil.copy2(os.path.join(dst, "system", "decomposeParDict"), rp)
+        set_decomposition(dst, np_)    # every region keeps its own dictionary (its globalFaceZones)
     if allrun and a.short:
         os.environ["SOMAFOAM_TEST_SHORT"] = "1"
     for name, c in steps:
@@ -504,7 +516,7 @@ def main():
     p.add_argument("case")
     p.add_argument("--dir", help="parent of the run directory (default $SOMAFOAM_RUN_DIR or ./runs)")
     p.add_argument("--tag", help="suffix for the run directory, to keep several runs of one case")
-    p.add_argument("--np", type=int, default=1, help="run in parallel on N processes")
+    p.add_argument("--np", type=int, default=None, help="run in parallel on N processes (default: run.np of case.yaml, else 1)")
     p.add_argument("--end-time", help="override endTime in the copy and write the fields at it (quick checks)")
     p.add_argument("--short", action="store_true", help="SOMAFOAM_TEST_SHORT=1 for an Allrun")
     p.add_argument("--steps", action="store_true", help="ignore Allrun and run the standard steps")
