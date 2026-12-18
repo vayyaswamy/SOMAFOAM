@@ -52,6 +52,11 @@ wmake libso dbdPIElectrode
 # optional PETSc linear solver (solver petsc; in fvSolution), when PETSC_DIR is set
 if [ -n "$PETSC_DIR" ] && [ -f "$PETSC_DIR/include/petscksp.h" ]
 then
+    # MPI headers for petscsys.h, from the MPI compiler wrapper of the build
+    if [ -z "$PETSC_MPI_INC" ] && command -v mpicc >/dev/null 2>&1
+    then
+        export PETSC_MPI_INC="$(mpicc --showme:compile 2>/dev/null)"
+    fi
     wmake libso petscSolver
 else
     echo "petscSolver not built: set PETSC_DIR to a PETSc built with the same MPI"

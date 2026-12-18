@@ -1,5 +1,6 @@
 /* PETSC_DIR from the environment (scripts/sites/<site>.sh); built only when it is set (src/Allwmake) */
 EXE_INC = \
+    $(PFLAGS) $(PINC) $(PETSC_MPI_INC) \
     -I$(PETSC_DIR)/include \
     -I$(PETSC_DIR)/$(PETSC_ARCH)/include
 
