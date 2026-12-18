@@ -88,11 +88,34 @@ def sh(cmd, cwd, log=None, with_foam=True, echo=True):
     if echo:
         print("  $ " + cmd + (("   > " + os.path.relpath(log, cwd)) if log else ""), flush=True)
     if log:
-        with open(log, "w") as f:
-            r = subprocess.run(["bash", "-c", full], cwd=cwd, stdout=f, stderr=subprocess.STDOUT)
+        return run_logged(["bash", "-c", full], cwd, log)
     else:
         r = subprocess.run(["bash", "-c", full], cwd=cwd)
     return r.returncode
+
+
+def run_logged(argv, cwd, log, block=4 << 20, every=20.0):
+    """Run argv with its output in the file log, written in blocks of up to 4 MiB, or of what came in the last 20 s.
+    The solvers flush every line, and on network storage (BeeGFS on Pinnacles) these small writes took most of the
+    run time of the 1D DBD cases (water1GHz: 2049 s with the log written line by line, 187 s on local disk)."""
+    import select, time
+    with open(log, "wb") as f:
+        p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        fd = p.stdout.fileno()
+        buf, last = [], time.time()
+        size = 0
+        while True:
+            ready, _, _ = select.select([fd], [], [], every)
+            chunk = os.read(fd, 1 << 20) if ready else b""
+            if ready and not chunk:
+                break
+            if chunk:
+                buf.append(chunk); size += len(chunk)
+            if size >= block or (buf and time.time() - last >= every):
+                f.write(b"".join(buf)); f.flush()
+                buf, size, last = [], 0, time.time()
+        f.write(b"".join(buf))
+        return p.wait()
 
 
 def tail(path, n=15):

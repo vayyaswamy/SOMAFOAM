@@ -2,7 +2,7 @@
 
     python3 yield.py RUN_DIR SPECIES [SPECIES ...] [--every 1]
 
-Reads cellProbe/0/N_<species> of a 0D case written by somacase with drive: pulses (the energy per pulse and the
+Reads cellProbe/<start>/N_<species>, joined over restarts, of a 0D case written by somacase with drive: pulses (the energy per pulse and the
 pulse frequency come from its case.yaml). The specific energy at time t is the energy deposited per gas volume,
 E_pulse x (pulses started by t), in J/L. For each species it prints the density [cm-3], the mole fraction, and the
 energy yield, molecules per 100 eV (G value) and g/kWh, of what was made since the start. The table is printed
@@ -15,6 +15,19 @@ KB, NA, QE = 1.380649e-23, 6.02214076e23, 1.602176634e-19
 ROOT = os.environ.get("WM_PROJECT_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 MASS = {"O3": 48.0, "NO": 30.0, "NO2": 46.0, "N2O": 44.0, "NO3": 62.0, "N2O5": 108.0, "CO": 28.0, "O2": 32.0,
         "H2O2": 34.0, "HNO2": 47.0, "HNO3": 63.0, "O": 16.0, "H2": 2.0, "NH3": 17.0}
+
+
+def probe(case, field):
+    """History of cellProbe/<start>/<field> joined over the restarts of a run: each later start replaces what the
+    earlier segments wrote from its start time on. Returns an array of rows (t, value) or None."""
+    base = os.path.join(case, "cellProbe")
+    starts = sorted((d for d in (os.listdir(base) if os.path.isdir(base) else [])
+                     if os.path.isfile(os.path.join(base, d, field))), key=float)
+    rows = None
+    for d in starts:
+        a = np.loadtxt(os.path.join(base, d, field), comments="#", ndmin=2)
+        rows = a if rows is None else np.vstack([rows[rows[:, 0] < float(d)], a])
+    return rows
 
 
 def main():
@@ -31,10 +44,9 @@ def main():
     N = units.pressure(g.get("pressure", "1atm"))/(KB*units.temperature(g.get("temperature", "300K")))
     data = {}
     for s in a.species:
-        q = os.path.join(a.run, "cellProbe", "0", "N_" + s)
-        if not os.path.exists(q):
-            sys.exit("no %s (is %s a solved species of the run?)" % (q, s))
-        d = np.loadtxt(q, comments="#", ndmin=2)
+        d = probe(a.run, "N_" + s)
+        if d is None:
+            sys.exit("no cellProbe/*/N_%s in %s (is %s a solved species of the run?)" % (s, a.run, s))
         data[s] = (d[:, 0], d[:, 1])
     t_end = min(v[0][-1] for v in data.values())
     n = int(np.floor(t_end/T + 1e-9))
