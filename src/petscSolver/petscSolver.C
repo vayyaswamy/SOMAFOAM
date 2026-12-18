@@ -18,6 +18,7 @@
 #include "Pstream.H"
 #include "PstreamReduceOps.H"
 #include "OSspecific.H"
+#include "Switch.H"
 
 #include <petscksp.h>
 #include <fenv.h>
@@ -214,7 +215,7 @@ Foam::lduSolverPerformance Foam::petscSolver::solve
         {
             continue;
         }
-        const lduInterface& itf = interfaces_[i].interface();
+        const lduInterface& itf = interfaces_[i].coupledInterface();
         if
         (
             !isA<processorLduInterface>(itf)
@@ -234,7 +235,7 @@ Foam::lduSolverPerformance Foam::petscSolver::solve
         if (interfaces_.set(i))
         {
             nbrRow[i] =
-                interfaces_[i].interface().internalFieldTransfer
+                interfaces_[i].coupledInterface().internalFieldTransfer
                 (
                     Pstream::blocking,
                     globalRow
@@ -268,7 +269,7 @@ Foam::lduSolverPerformance Foam::petscSolver::solve
         {
             if (!interfaces_.set(i)) continue;
             const unallocLabelList& fc =
-                interfaces_[i].interface().faceCells();
+                interfaces_[i].coupledInterface().faceCells();
             forAll(fc, k)
             {
                 const label col = nbrRow[i][k];
@@ -359,7 +360,7 @@ Foam::lduSolverPerformance Foam::petscSolver::solve
     forAll(interfaces_, i)
     {
         if (!interfaces_.set(i)) continue;
-        const unallocLabelList& fc = interfaces_[i].interface().faceCells();
+        const unallocLabelList& fc = interfaces_[i].coupledInterface().faceCells();
         const scalarField& bc = coupleBouCoeffs_[i];
         forAll(fc, k)
         {
@@ -392,9 +393,9 @@ Foam::lduSolverPerformance Foam::petscSolver::solve
 
     // Tolerances: the l1 OpenFOAM residual is at most sqrt(N) times the l2
     // norm, so an l2 bound of tolerance*normFactor/sqrt(N) meets tolerance
-    const scalar atol = tolerance_*normFactor/Foam::sqrt(scalar(max(nGlobal, label(1))));
-    const scalar rtol = relTolerance_ > 0 ? relTolerance_ : 1e-50;
-    check(KSPSetTolerances(c->ksp, rtol, atol, PETSC_DEFAULT, maxIter_), "KSPSetTolerances");
+    const scalar atol = tolerance()*normFactor/Foam::sqrt(scalar(max(nGlobal, label(1))));
+    const scalar rtol = relTolerance() > 0 ? relTolerance() : 1e-50;
+    check(KSPSetTolerances(c->ksp, rtol, atol, PETSC_DEFAULT, maxIter()), "KSPSetTolerances");
 
     check(KSPSetOperators(c->ksp, c->A, c->A), "KSPSetOperators");
     check
