@@ -80,7 +80,15 @@ Foam::zeroD<ThermoType>::zeroD
 
     cell_(0),
 
-    eKind_()
+    eKind_(),
+
+    jacobian_("analytic"),
+
+    jacobianCheck_(0),
+
+    jacobianCount_(0),
+
+    analyticOk_(-1)
 {
     if (found("zeroDWall"))
     {
@@ -112,6 +120,18 @@ Foam::zeroD<ThermoType>::zeroD
         debugCharge_ =
             driveDict.lookupOrDefault<Switch>("debugCharge", false);
         absTol_ = driveDict.lookupOrDefault<scalar>("absTol", 1e6);
+        jacobian_ =
+            driveDict.lookupOrDefault<word>("jacobian", "analytic");
+        jacobianCheck_ =
+            driveDict.lookupOrDefault<label>("jacobianCheck", 0);
+
+        if (jacobian_ != "analytic" && jacobian_ != "numeric")
+        {
+            FatalIOErrorIn("zeroD::zeroD", driveDict)
+                << "unknown jacobian " << jacobian_
+                << ", use analytic or numeric"
+                << exit(FatalIOError);
+        }
 
         if (driveMode_ == "power")
         {
@@ -154,9 +174,15 @@ Foam::zeroD<ThermoType>::zeroD
                 << exit(FatalIOError);
         }
 
-        Info<< "zeroD drive: " << driveMode_
-            << (coupled_ ? ", coupled implicit step" : "")
-            << endl;
+        Info<< "zeroD drive: " << driveMode_.c_str();
+
+        if (coupled_)
+        {
+            Info<< ", coupled implicit step, " << jacobian_.c_str()
+                << " Jacobian";
+        }
+
+        Info<< endl;
     }
 }
 
@@ -781,8 +807,51 @@ void Foam::zeroD<ThermoType>::coupledDerivatives
 }
 
 
+namespace
+{
+    // pow(x, e), exact and without the library call for the stoichiometric
+    // exponents 1 and 0 (as powE of ODEChemistryModel)
+    inline Foam::scalar zeroDPowE(const Foam::scalar x, const Foam::scalar e)
+    {
+        if (e == 1.0)
+        {
+            return x;
+        }
+        if (e == 0.0)
+        {
+            return 1.0;
+        }
+        return Foam::pow(x, e);
+    }
+}
+
+
 template<class ThermoType>
-void Foam::zeroD<ThermoType>::coupledJacobian
+void Foam::zeroD<ThermoType>::coupledJacobianColumn
+(
+    const scalar t,
+    const scalarField& y,
+    const scalarField& f0,
+    const label j,
+    scalarSquareMatrix& dfdy
+) const
+{
+    const label n = y.size();
+    const scalar h = 1e-7*max(mag(y[j]), absTol_);
+
+    scalarField yp(y), f1(n);
+    yp[j] = y[j] + h;
+    coupledDerivatives(t, yp, f1);
+
+    for (label i = 0; i < n; i++)
+    {
+        dfdy[i][j] = (f1[i] - f0[i])/h;
+    }
+}
+
+
+template<class ThermoType>
+void Foam::zeroD<ThermoType>::coupledJacobianNumeric
 (
     const scalar t,
     const scalarField& y,
@@ -795,26 +864,270 @@ void Foam::zeroD<ThermoType>::coupledJacobian
     scalarField f0(n), f1(n);
     coupledDerivatives(t, y, f0);
 
-    scalarField yp(y);
-
     for (label j = 0; j < n; j++)
     {
-        const scalar h = 1e-7*max(mag(y[j]), absTol_);
-
-        yp[j] = y[j] + h;
-        coupledDerivatives(t, yp, f1);
-        yp[j] = y[j];
-
-        for (label i = 0; i < n; i++)
-        {
-            dfdy[i][j] = (f1[i] - f0[i])/h;
-        }
+        coupledJacobianColumn(t, y, f0, j, dfdy);
     }
 
     // Time dependence of the drive
     const scalar ht = max(1e-6*max(mag(t), VSMALL), 1e-15);
     coupledDerivatives(t + ht, y, f1);
     dfdt = (f1 - f0)/ht;
+}
+
+
+template<class ThermoType>
+void Foam::zeroD<ThermoType>::coupledJacobianAnalytic
+(
+    const scalar t,
+    const scalarField& y,
+    scalarField& dfdt,
+    scalarSquareMatrix& dfdy
+) const
+{
+    // Every reaction is irreversible mass action, r = k prod c_i^e_i, whose
+    // rate coefficient depends on Tg, or on Te for the electron-impact
+    // reactions. Te = Ee/(3/2 Ne) depends on the electron density and energy
+    // only, and so do the field heating and the walls' electron loss, so the
+    // column of every heavy species j is exact at fixed k,
+    //     d(dn_i/dt)/dn_j = sum_r nu_ir dr/dc_j,
+    // with the electron energy row -sum_r (energy lost per event)/e dr/dc_j.
+    // The electron density and electron energy columns carry the dependence
+    // on Te and are taken by finite differences, as before.
+    const ODEChemistryModel<psiChemistryModel, ThermoType>& chem = *chem_;
+    const PtrList<Reaction<ThermoType> >& reactions = chem.reactions();
+
+    const scalar Av = plasmaConstants::A.value();
+    const scalar e = plasmaConstants::eCharge.value();
+    const scalar kBel = 1.38064852E-23;
+
+    const label n = y.size();
+    const label nSp = species().size();
+    const label c = cell_;
+
+    scalarField f0(n), f1(n);
+    coupledDerivatives(t, y, f0);   // also sets eKind_
+
+    for (label i = 0; i < n; i++)
+    {
+        for (label j = 0; j < n; j++)
+        {
+            dfdy[i][j] = 0;
+        }
+    }
+
+    const scalar Tg = thermo_.T().internalField()[c];
+    const scalar p = thermo_.p().internalField()[c];
+    const scalar Te = coupledTe(t, y);
+    const scalar We = W(eIndex_);
+
+    scalarField conc(nSp);
+
+    forAll(conc, i)
+    {
+        conc[i] = max(y[i], 0.0)/Av;
+    }
+
+    forAll(reactions, r)
+    {
+        const Reaction<ThermoType>& R = reactions[r];
+        const scalar kf = R.kf(eKind_[r] ? Te : Tg, p, conc);
+
+        // Energy lost by the electrons per event [J]
+        scalar eLoss = 0;
+
+        if (eKind_[r] == 1)
+        {
+            eLoss = R.lhs()[0].stoichCoeff*R.deltaE();
+        }
+        else if (eKind_[r] == 2)
+        {
+            eLoss = 3*(We/W(R.lhs()[1].index))*kBel*(Te - Tg);
+        }
+
+        forAll(R.lhs(), jj)
+        {
+            const label sj = R.lhs()[jj].index;
+
+            // finite-difference columns, and densities clipped at zero
+            if (sj == eIndex_ || y[sj] < 0)
+            {
+                continue;
+            }
+
+            // dr/dc_j [1/s]: the same as d(r Av)/dn_j
+            scalar d = kf;
+
+            forAll(R.lhs(), ii)
+            {
+                const label si = R.lhs()[ii].index;
+                const scalar el = R.lhs()[ii].exponent;
+
+                if (ii == jj)
+                {
+                    if (el < 1.0)
+                    {
+                        d *= conc[si] > ROOTVSMALL
+                            ? el*zeroDPowE(conc[si] + VSMALL, el - 1.0)
+                            : 0.0;
+                    }
+                    else
+                    {
+                        d *= el*zeroDPowE(conc[si], el - 1.0);
+                    }
+                }
+                else
+                {
+                    d *= zeroDPowE(conc[si], el);
+                }
+            }
+
+            forAll(R.lhs(), ii)
+            {
+                dfdy[R.lhs()[ii].index][sj] -= R.lhs()[ii].stoichCoeff*d;
+            }
+
+            forAll(R.rhs(), ii)
+            {
+                dfdy[R.rhs()[ii].index][sj] += R.rhs()[ii].stoichCoeff*d;
+            }
+
+            if (driveMode_ != "electronTemperature")
+            {
+                dfdy[nSp][sj] -= eLoss*d/e;
+            }
+        }
+    }
+
+    coupledJacobianColumn(t, y, f0, eIndex_, dfdy);
+    coupledJacobianColumn(t, y, f0, nSp, dfdy);
+
+    // Time dependence of the drive
+    const scalar ht = max(1e-6*max(mag(t), VSMALL), 1e-15);
+    coupledDerivatives(t + ht, y, f1);
+    dfdt = (f1 - f0)/ht;
+}
+
+
+template<class ThermoType>
+void Foam::zeroD<ThermoType>::coupledJacobian
+(
+    const scalar t,
+    const scalarField& y,
+    scalarField& dfdt,
+    scalarSquareMatrix& dfdy
+) const
+{
+    if (analyticOk_ < 0)
+    {
+        // The analytic columns hold for irreversible reactions whose rate
+        // coefficient does not depend on the densities, with a fixed gas
+        // density and without the walls (whose losses depend on the ion
+        // and negative ion densities)
+        analyticOk_ = 1;
+        word why;
+
+        const PtrList<Reaction<ThermoType> >& reactions = chem_->reactions();
+
+        forAll(reactions, r)
+        {
+            const word& type = reactions[r].type();
+
+            if
+            (
+                type != "irreversibleArrheniusReaction"
+             && type != "ionIrreversibleArrheniusReaction"
+             && type != "electronImpactInelasticArrheniusReaction"
+             && type != "electronImpactInelasticTabularReaction"
+             && type != "electronImpactElasticArrheniusReaction"
+             && type != "electronImpactElasticTabularReaction"
+            )
+            {
+                analyticOk_ = 0;
+                why = "reaction type " + type;
+                break;
+            }
+        }
+
+        if (wall_)
+        {
+            analyticOk_ = 0;
+            why = "zeroDWall";
+        }
+
+        if (gMin(NG_.internalField()) <= 0)
+        {
+            analyticOk_ = 0;
+            why = "no fixed gas density";
+        }
+
+        if (jacobian_ == "analytic")
+        {
+            if (analyticOk_)
+            {
+                Info<< "zeroD: analytic Jacobian" << endl;
+            }
+            else
+            {
+                Info<< "zeroD: numeric Jacobian (" << why << ")" << endl;
+            }
+        }
+    }
+
+    if (jacobian_ != "analytic" || !analyticOk_)
+    {
+        coupledJacobianNumeric(t, y, dfdt, dfdy);
+        return;
+    }
+
+    coupledJacobianAnalytic(t, y, dfdt, dfdy);
+
+    jacobianCount_++;
+
+    if
+    (
+        jacobianCheck_ > 0
+     && (jacobianCount_ <= jacobianCheck_ || jacobianCount_ % 1000 == 0)
+    )
+    {
+        // Largest difference of the two Jacobians, each entry scaled by
+        // the size of its variable and by the largest scaled entry of its
+        // row, so that it measures the effect on the step
+        const label n = y.size();
+        scalarField dfdtN(n);
+        scalarSquareMatrix J(n, 0.0);
+        coupledJacobianNumeric(t, y, dfdtN, J);
+
+        scalar worst = 0;
+        label wi = -1, wj = -1;
+
+        for (label i = 0; i < n; i++)
+        {
+            scalar rowMax = VSMALL;
+
+            for (label j = 0; j < n; j++)
+            {
+                rowMax = max(rowMax, mag(J[i][j])*(mag(y[j]) + absTol_));
+            }
+
+            for (label j = 0; j < n; j++)
+            {
+                const scalar d =
+                    mag(dfdy[i][j] - J[i][j])*(mag(y[j]) + absTol_)/rowMax;
+
+                if (d > worst)
+                {
+                    worst = d;
+                    wi = i;
+                    wj = j;
+                }
+            }
+        }
+
+        Info<< "zeroD jacobianCheck " << jacobianCount_ << " t " << t
+            << " max scaled difference " << worst
+            << " at (" << wi << " " << wj << ")" << endl;
+    }
 }
 
 

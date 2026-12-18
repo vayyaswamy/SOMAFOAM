@@ -20,4 +20,4 @@ patches:
   electrode: {drive: {waveform: sine, amplitude: 2.1kV, frequency: 2MHz}}
   ground: {role: ground, emission: {seec: 0.02}}
   quartz: {emission: {seec: 0.02}}
-run: {end: 20 cycles, write: 1 cycle}
+run: {end: 20 cycles, write: 1 cycle}     # about 6 h on one core

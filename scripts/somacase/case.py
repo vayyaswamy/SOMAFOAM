@@ -257,6 +257,12 @@ mergePatchPairs ();""" % L)
             zd["maxReducedField"] = "%g" % float(d.get("maxReducedField", 400))
         zd["coupled"] = "yes" if d.get("coupled", True) else "no"
         zd["relTol"] = "%g" % float(d.get("relTol", 1e-3))
+        if d.get("jacobian") is not None:
+            if d["jacobian"] not in ("analytic", "numeric"):
+                raise CaseError("drive: jacobian must be analytic or numeric")
+            zd["jacobian"] = d["jacobian"]
+        if d.get("jacobianCheck") is not None:
+            zd["jacobianCheck"] = "%d" % int(d["jacobianCheck"])
         if T:
             zd["period"] = "%.10g" % T
         zd["table"] = "( %s )" % " ".join("(%.10g %.8g)" % x for x in tab)

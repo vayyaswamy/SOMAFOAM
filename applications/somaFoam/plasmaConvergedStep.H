@@ -128,6 +128,13 @@
 
             if (finalOuter)
             {
+                // nOuterCorrectors 1: a single pass, accepted as it is
+                // (0D, where a second pass would repeat the first)
+                if (nOuterMax == 1)
+                {
+                    outerConverged = true;
+                }
+
                 mesh.solutionDict().remove("finalIteration");
                 break;
             }
@@ -271,7 +278,11 @@
     {
         deltaTRejectionCap = runTime.deltaTValue();
     }
-    else if (deltaTRejectionCap < GREAT && 2*outerI <= nOuterMax)
+    else if
+    (
+        deltaTRejectionCap < GREAT
+     && (2*outerI <= nOuterMax || nOuterMax == 1)
+    )
     {
         deltaTRejectionCap *= pimpleDict.lookupOrDefault<scalar>
         (

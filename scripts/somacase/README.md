@@ -71,6 +71,8 @@ layer.
       seed: 1e14                                   # electron floor [m-3], with the same density of seedIon
       maxReducedField: 400                         # cap of E/N in the power drive [Td]
       relTol: 1e-3                                 # tolerance of the coupled implicit step
+      jacobian: analytic                           # or numeric (finite differences of every column)
+      jacobianCheck: 0                             # compare with the numeric Jacobian in the first N steps
 
 With `pulses`, a `cycle` in `run` is one pulse period, steps of width/20 are taken from just before
 each pulse to 10 ns after it (`numerics: dtOn`, `afterglow` in `pulses`), and steps of a twentieth of

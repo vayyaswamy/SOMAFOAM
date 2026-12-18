@@ -43,6 +43,18 @@ Description
     maxReducedField (Td, 3000 by default) when there are few electrons.
     The electron mobility must be eTemp or constant.
 
+    With "coupled yes;" in zeroDDrive the species and the electron energy
+    are integrated together by a Rosenbrock method (relTol, absTol). Its
+    Jacobian is "jacobian analytic;" by default: the columns of the heavy
+    species from mass action at fixed rate coefficients, and those of the
+    electron density and energy by finite differences, about four
+    evaluations of the rates instead of one per species. It falls back to
+    "jacobian numeric;" (finite differences of every column) with zeroDWall,
+    without a fixed gas density, or with reactions other than irreversible
+    Arrhenius, ion and electron-impact ones. "jacobianCheck N;" prints the
+    largest scaled difference of the two Jacobians in the first N
+    evaluations and in every 1000th.
+
     The optional dictionary zeroDWall adds the losses to the walls of a
     cylinder of radius R and length L, as in global models (Thorsteinsson
     and Gudmundsson, Plasma Sources Sci. Technol. 19, 015001 (2010),
@@ -196,6 +208,19 @@ protected:
             //- Reaction kinds: 1 electron-impact inelastic, 2 elastic, 0 other
             mutable labelList eKind_;
 
+            //- Jacobian of the coupled step: analytic (default) or numeric
+            word jacobian_;
+
+            //- Compare the analytic with the numeric Jacobian in the first
+            //  jacobianCheck evaluations and in every 1000th after them
+            label jacobianCheck_;
+
+            mutable label jacobianCount_;
+
+            //- Whether every reaction allows the analytic Jacobian
+            //  (-1: not yet known)
+            mutable label analyticOk_;
+
 
     // Protected member functions
 
@@ -262,7 +287,36 @@ public:
             scalarField& dydt
         ) const;
 
+        //- Jacobian of the heavy-species columns from mass action, with
+        //  finite differences for the electron density and energy columns
+        void coupledJacobianAnalytic
+        (
+            const scalar t,
+            const scalarField& y,
+            scalarField& dfdt,
+            scalarSquareMatrix& dfdy
+        ) const;
+
         //- Finite-difference Jacobian of the coupled system
+        void coupledJacobianNumeric
+        (
+            const scalar t,
+            const scalarField& y,
+            scalarField& dfdt,
+            scalarSquareMatrix& dfdy
+        ) const;
+
+        //- Finite-difference column j of the Jacobian, f0 = f(t, y)
+        void coupledJacobianColumn
+        (
+            const scalar t,
+            const scalarField& y,
+            const scalarField& f0,
+            const label j,
+            scalarSquareMatrix& dfdy
+        ) const;
+
+        //- Jacobian of the coupled system (jacobian_), with the check
         void coupledJacobian
         (
             const scalar t,
