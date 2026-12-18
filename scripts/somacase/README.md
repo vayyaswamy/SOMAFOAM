@@ -181,7 +181,7 @@ the set power; the coil is not meshed (its current is spread over the em cells b
       currentControl: {patch: electrode, maxRelChange: 0.05, maxIncrease: 1.2, sampleInterval: 1e-10}
       maxIonizationNumber: 0.2
       maxCo: 10
-      outerIterations: 50
+      outerIterations: 50         # 0D cases default to 1: every outer iteration would repeat the same implicit step
       chargedSpeciesTolerance: 1e-6
       densityFloor: 1e4
       petsc: true                 # the potential with the PETSc solver (libsomaPetsc), or a list: [Phi, Te]

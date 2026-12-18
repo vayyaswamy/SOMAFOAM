@@ -1055,12 +1055,15 @@ void Foam::zeroD<ThermoType>::coupledStep
 
         hEst_ = h;
 
-        // Negative densities within the tolerance left by the method
+        // Negative densities within the tolerance left by the method. The
+        // electron energy (variable nSp) overshoots below zero in the
+        // afterglow, where the electrons cool to the gas within the step; Te
+        // is then TeMin either way (coupledTe), so it is clipped silently.
         forAll(y, i)
         {
             if (y[i] < 0)
             {
-                if (y[i] < -10*absTol_)
+                if (i < nSp && y[i] < -10*absTol_)
                 {
                     WarningIn("zeroD::coupledStep")
                         << "density " << y[i] << " of variable " << i

@@ -857,6 +857,10 @@ mergePatchPairs ();""" % L)
         pim = fs.sub("PIMPLE")
         if n.get("outerIterations") is not None:
             pim["nOuterCorrectors"] = int(n["outerIterations"])
+        elif str((self.cfg.get("geometry") or {}).get("type", "")).upper() == "0D":
+            # 0D: each outer iteration repeats the same implicit chemistry step from the start of the step, and a
+            # converged step needs at least three, so one gives the same result at a third of the cost
+            pim["nOuterCorrectors"] = 1
         if n.get("chargedSpeciesTolerance") is not None:
             pim["chargedSpeciesTolerance"] = _num(float(n["chargedSpeciesTolerance"]))
         rc = pim.get("residualControl")
