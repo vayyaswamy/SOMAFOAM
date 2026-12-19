@@ -213,6 +213,32 @@ mergePatchPairs ();""" % L)
         self.info.append("0D: one cell of %.4g m3" % V)
 
     # 0D drive ------------------------------------------------------------------------
+    def fixed0d(self):
+        """gas: fixed: {species: density [1/m3] | {table: [[t, n], ...]} | {file: two-column file}}: species held at
+        a prescribed density in the coupled 0D step (zeroDDrive fixed); a number holds that density, a table is
+        interpolated linearly in time.  Returns {name: (initial density, [(t, n), ...] or None)}."""
+        if getattr(self, "_fixed", None) is not None:
+            return self._fixed
+        out = {}
+        for s, v in ((self.cfg.get("gas") or {}).get("fixed") or {}).items():
+            if isinstance(v, dict):
+                if v.get("file"):
+                    rows = [l.split() for l in open(os.path.join(self.src, v["file"])) if l.strip() and not l.lstrip().startswith("#")]
+                    tab = [(units.time(r[0]), float(r[1])) for r in rows]
+                elif v.get("table"):
+                    tab = [(units.time(t), float(n)) for t, n in v["table"]]
+                else:
+                    raise CaseError("gas: fixed: %s needs a density, a table or a file" % s)
+                if any(b[0] < a[0] for a, b in zip(tab, tab[1:])):
+                    raise CaseError("gas: fixed: %s: the times of the table must increase" % s)
+                out[s] = (tab[0][1], tab)
+            else:
+                out[s] = (float(v), None)
+        if out and self.kind != "0D":
+            raise CaseError("gas: fixed is for 0D cases only")
+        self._fixed = out
+        return out
+
     def drive0d(self):
         """zeroDDrive of a 0D case and its stepWindows, from the drive: section.
         pulses: {frequency, energy (per gas volume), width, shape triangle|square}  -> power table of one period
@@ -266,6 +292,16 @@ mergePatchPairs ();""" % L)
         if T:
             zd["period"] = "%.10g" % T
         zd["table"] = "( %s )" % " ".join("(%.10g %.8g)" % x for x in tab)
+        fx = self.fixed0d()
+        if fx:
+            if not d.get("coupled", True):
+                raise CaseError("gas: fixed needs the coupled 0D step (drive: coupled true)")
+            fz = fd.FoamDict()
+            for s, (n0, tb) in fx.items():
+                fz[s] = "( %s )" % " ".join("(%.10g %.8g)" % x for x in tb) if tb else "()"
+            zd["fixed"] = fz
+            self.info.append("0D fixed densities: %s" % ", ".join(
+                "%s %s" % (s, "table of %d rows" % len(tb) if tb else "%.4g m-3" % n0) for s, (n0, tb) in fx.items()))
         self.period0d, self.window0d, self.dton0d = T, win, dton
         return zd
 
@@ -398,6 +434,24 @@ mergePatchPairs ();""" % L)
             cs.background = keep
             self.info.append("evolving feed gases %s (solved, start at %s m-3); fixed background %s"
                              % (", ".join(ev), ", ".join("%.4g" % init[x] for x in ev), ", ".join(keep)))
+        self.liquid_species = []
+        lq = self.cfg.get("liquid")
+        if lq:
+            from . import liquid as lqm
+            gm = self.cfg.get("geometry") or {}
+            if self.kind != "0D" or gm.get("gap") is None:
+                raise CaseError("liquid: is for 0D cases with geometry: gap and area")
+            try:
+                self.liquid_species, li = lqm.add(cs, lq, units.length(gm["gap"]), units.length(lq.get("depth", "1mm")),
+                                                  init, self.p/(1.380649e-23*self.Tg), cs.fractions(g.get("composition")))
+            except ValueError as e:
+                raise CaseError(str(e))
+            self.info += li
+        fx = self.fixed0d()
+        for s, (n0, tb) in fx.items():
+            if s not in cs.species or s in cs.background or s == "electron":
+                raise CaseError("gas: fixed: %s is not a solved species of %s" % (s, name))
+            init[s] = n0
         self.n_e0 = float(init.pop("electron"))
         default = float(init.pop("default"))
         os.makedirs(self.c("0"), exist_ok=True)
@@ -951,6 +1005,13 @@ mergePatchPairs ();""" % L)
         if el.get("diffusionModel") == "eTemp" and not os.path.exists(self.c("constant", "D_electron")):
             el["diffusionModel"] = "einsteinRelation"
             self.info.append("electron diffusion from the Einstein relation (the chemistry has no D_electron table)")
+        if (self.kind == "0D" and el.get("mobilityModel") in ("EON", "eTemp")
+                and not os.path.exists(self.c("constant", "mu_electron"))):
+            # a chemistry without electron-impact data such as sdbd_park; the mobility does not enter a 0D step
+            el["mobilityModel"] = "constant"
+            el["mu"] = "0.04"
+            self.info.append("electron mobility held at 0.04 m2/(V s) because the chemistry has no mu_electron "
+                             "table, which does not change a 0D run")
         e = pp.sub("energyModel")
         m = self.cfg.get("models") or {}
         if "ionSpecie" in e or m.get("ionSpecies"):

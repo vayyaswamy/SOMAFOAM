@@ -1,0 +1,40 @@
+{
+"time": "0.006",
+"fields": {
+"electron": {
+"cells": 1,
+"stride": 1,
+"values": [
+100000000000000.0
+]
+},
+"Te": {
+"cells": 1,
+"stride": 1,
+"values": [
+300.0
+]
+},
+"O3": {
+"cells": 1,
+"stride": 1,
+"values": [
+4.640950538e+20
+]
+},
+"NO": {
+"cells": 1,
+"stride": 1,
+"values": [
+9.59585769e+18
+]
+},
+"NO2": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.132851995e+18
+]
+}
+}
+}

@@ -167,6 +167,28 @@ Foam::zeroD<ThermoType>::zeroD
             );
         }
 
+        if (driveDict.found("fixed"))
+        {
+            const dictionary& fd = driveDict.subDict("fixed");
+            fixedName_ = fd.toc();
+            fixedTable_.setSize(fixedName_.size());
+
+            forAll(fixedName_, k)
+            {
+                fixedTable_[k] =
+                    List<Tuple2<scalar, scalar> >(fd.lookup(fixedName_[k]));
+            }
+
+            if (!coupled_)
+            {
+                FatalIOErrorIn("zeroD::zeroD", driveDict)
+                    << "fixed species need the coupled step (coupled yes;)"
+                    << exit(FatalIOError);
+            }
+
+            Info<< "zeroD: fixed densities of " << fixedName_ << endl;
+        }
+
         if (driveMode_ != "none" && driveTable_.empty())
         {
             FatalIOErrorIn("zeroD::zeroD", driveDict)
@@ -804,6 +826,78 @@ void Foam::zeroD<ThermoType>::coupledDerivatives
 
         dydt[nSp] = (heat - loss - 2*kB*Te*eLost)/e;
     }
+
+    // Fixed species follow their tables, whatever the reactions do
+    forAll(fixedIndex_, k)
+    {
+        scalar slope;
+        fixedDensity(k, t, slope);
+        dydt[fixedIndex_[k]] = slope;
+    }
+}
+
+
+template<class ThermoType>
+Foam::scalar Foam::zeroD<ThermoType>::fixedDensity
+(
+    const label k,
+    const scalar t,
+    scalar& slope
+) const
+{
+    const List<Tuple2<scalar, scalar> >& tab = fixedTable_[k];
+    slope = 0;
+
+    if (tab.size() == 1 || t <= tab[0].first())
+    {
+        return tab[0].second();
+    }
+
+    if (t >= tab[tab.size() - 1].first())
+    {
+        return tab[tab.size() - 1].second();
+    }
+
+    label i = 1;
+
+    while (tab[i].first() < t)
+    {
+        i++;
+    }
+
+    const scalar dt = tab[i].first() - tab[i - 1].first();
+
+    if (dt <= 0)
+    {
+        return tab[i].second();
+    }
+
+    slope = (tab[i].second() - tab[i - 1].second())/dt;
+
+    return tab[i - 1].second() + slope*(t - tab[i - 1].first());
+}
+
+
+template<class ThermoType>
+void Foam::zeroD<ThermoType>::fixedRows
+(
+    scalarField& dfdt,
+    scalarSquareMatrix& dfdy
+) const
+{
+    const label n = dfdt.size();
+
+    forAll(fixedIndex_, k)
+    {
+        const label i = fixedIndex_[k];
+
+        for (label j = 0; j < n; j++)
+        {
+            dfdy[i][j] = 0;
+        }
+
+        dfdt[i] = 0;
+    }
 }
 
 
@@ -1077,10 +1171,12 @@ void Foam::zeroD<ThermoType>::coupledJacobian
     if (jacobian_ != "analytic" || !analyticOk_)
     {
         coupledJacobianNumeric(t, y, dfdt, dfdy);
+        fixedRows(dfdt, dfdy);
         return;
     }
 
     coupledJacobianAnalytic(t, y, dfdt, dfdy);
+    fixedRows(dfdt, dfdy);
 
     jacobianCount_++;
 
@@ -1306,6 +1402,35 @@ void Foam::zeroD<ThermoType>::coupledStep
         y[nSp] =
             1.5*y[eIndex_]*TeF.oldTime().internalField()[c]*kB/e;
 
+        // Fixed species: indices at the first step, where an empty table
+        // takes the density of the start of the run
+        if (fixedIndex_.size() != fixedName_.size())
+        {
+            fixedIndex_.setSize(fixedName_.size());
+
+            forAll(fixedName_, k)
+            {
+                fixedIndex_[k] = species()[fixedName_[k]];
+
+                if (fixedTable_[k].empty())
+                {
+                    List<Tuple2<scalar, scalar> >& tab =
+                        const_cast<List<Tuple2<scalar, scalar> >&>
+                        (
+                            fixedTable_[k]
+                        );
+                    tab.setSize(1);
+                    tab[0] = Tuple2<scalar, scalar>(t0, y[fixedIndex_[k]]);
+                }
+            }
+        }
+
+        forAll(fixedIndex_, k)
+        {
+            scalar slope;
+            y[fixedIndex_[k]] = fixedDensity(k, t0, slope);
+        }
+
         if (debugCharge_)
         {
             // Net charge rate of the chemistry and of the walls
@@ -1385,6 +1510,12 @@ void Foam::zeroD<ThermoType>::coupledStep
 
                 y[i] = 0;
             }
+        }
+
+        forAll(fixedIndex_, k)
+        {
+            scalar slope;
+            y[fixedIndex_[k]] = fixedDensity(k, t1, slope);
         }
 
         // Densities, mass fractions and Te of the end of the step

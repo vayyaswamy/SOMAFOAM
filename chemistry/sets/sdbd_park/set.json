@@ -1,0 +1,21 @@
+{
+  "title": "Parametric SDBD afterglow model of Park et al. (36 neutral reactions, as given by Pierotti et al. 2023)",
+  "description": "The neutral O3/NOx afterglow model of Park, Choe and Jo (2018), as listed in Table 2 (rows marked P) of Pierotti et al. 2023 PSST 32 064005. The discharge enters only through O, N2(A) and O2(a) held at fitted densities and through N2(v > 12) prescribed in time; hold them with gas: fixed in the case.",
+  "gas": {
+    "N2": 0.7903,
+    "O2": 0.2097
+  },
+  "background": [
+    "N2",
+    "O2"
+  ],
+  "variants": {
+    "default": "mechanism.csv"
+  },
+  "boltzmann": {
+    "default": null
+  },
+  "status": "0D only, with drive electronTemperature (no electron-impact reactions); O, N2A, O2a and N2v held with gas: fixed.",
+  "validity": "Dry air at 1 atm and about 300 K in a closed volume (Pierotti et al. 2023, Park et al. 2018).",
+  "provenance": "Transcribed 2026-12-18 from Pierotti et al. 2023 PSST 32 064005 Table 2 (open access, CC BY 4.0); two printed typos noted in the notes column."
+}

@@ -55,6 +55,13 @@ Description
     largest scaled difference of the two Jacobians in the first N
     evaluations and in every 1000th.
 
+    "fixed { O (); N2v ((0 0) (1 1e18) ...); }" in zeroDDrive holds species
+    at a prescribed density in the coupled step, as the parametric global
+    models do: an empty table keeps the density of the start of the run,
+    a table (t [s], n [1/m3]) is interpolated linearly in time and held at
+    its last value. A fixed species takes part in every reaction but is
+    neither made nor consumed by them.
+
     The optional dictionary zeroDWall adds the losses to the walls of a
     cylinder of radius R and length L, as in global models (Thorsteinsson
     and Gudmundsson, Plasma Sources Sci. Technol. 19, 015001 (2010),
@@ -221,6 +228,14 @@ protected:
             //  (-1: not yet known)
             mutable label analyticOk_;
 
+            //- Species held at a prescribed density in the coupled step
+            //  (fixed in zeroDDrive): names, tables (t [s], n [1/m3]; an
+            //  empty table holds the density of the start of the run) and
+            //  the species indices (resolved at the first step)
+            wordList fixedName_;
+            List<List<Tuple2<scalar, scalar> > > fixedTable_;
+            mutable labelList fixedIndex_;
+
 
     // Protected member functions
 
@@ -315,6 +330,17 @@ public:
             const label j,
             scalarSquareMatrix& dfdy
         ) const;
+
+        //- Density [1/m3] of the fixed species k at time t and its slope
+        scalar fixedDensity
+        (
+            const label k,
+            const scalar t,
+            scalar& slope
+        ) const;
+
+        //- Rows of the fixed species: the derivative of the table alone
+        void fixedRows(scalarField& dfdt, scalarSquareMatrix& dfdy) const;
 
         //- Jacobian of the coupled system (jacobian_), with the check
         void coupledJacobian

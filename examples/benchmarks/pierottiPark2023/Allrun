@@ -1,0 +1,17 @@
+#!/bin/sh
+# Regression test: the case is written from case.yaml in runs/r, the first 40 s are run, and O3, NO, NO2, N2O5 and the
+# prescribed N2v are compared with reference/fields.json. ./Allrun store writes the reference instead.
+# The full run to 230 s takes a few minutes: somafoam run case.yaml, then python3 compare.py <run dir>.
+cd ${0%/*} || exit 1    # run from this directory
+
+rm -rf runs
+python3 $WM_PROJECT_DIR/scripts/somafoam setup case.yaml --out runs/r > log.setup 2>&1 || { tail log.setup; exit 1; }
+( cd runs/r && $WM_PROJECT_DIR/scripts/somafoam run . --in-place --steps --end-time 40 > log.run 2>&1 ) || exit 1
+
+if [ "$1" = store ]
+then
+    rm -rf reference
+    python3 $WM_PROJECT_DIR/test/regression.py store runs/r reference O3 NO NO2 N2O5 N2v
+else
+    python3 $WM_PROJECT_DIR/test/regression.py compare runs/r reference --rtol 1e-6
+fi

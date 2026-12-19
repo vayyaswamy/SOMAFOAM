@@ -1,0 +1,40 @@
+{
+"time": "40",
+"fields": {
+"O3": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.96552177e+22
+]
+},
+"NO": {
+"cells": 1,
+"stride": 1,
+"values": [
+3.034055843e+18
+]
+},
+"NO2": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.154187746e+20
+]
+},
+"N2O5": {
+"cells": 1,
+"stride": 1,
+"values": [
+2.14893879e+21
+]
+},
+"N2v": {
+"cells": 1,
+"stride": 1,
+"values": [
+2.457397234e+21
+]
+}
+}
+}

@@ -17,7 +17,7 @@ def probe(case, field):
     return rows
 
 # [cm-3] stated in the text: O3 p. 17 (base case without PG), NO2 and HNO2 p. 12, H2O2 and HO2NO2 p. 11-12
-PAPER = {"O3": (1.7e17, "p. 17"), "NO2": (1e14, "p. 12, maximum"), "HNO2": (1e14, "p. 12"),
+PAPER = {"O3": (1.7e17, "p. 17, maximum over time; Fig. 8 gives about 1e17 at 10 s"), "NO2": (1e14, "p. 12, maximum"), "HNO2": (1e14, "p. 12"),
          "H2O2": (3e13, "p. 11, soluble: no liquid sink here"), "HO2NO2": (2e14, "p. 12, soluble: no liquid sink here")}
 case = sys.argv[1] if len(sys.argv) > 1 else "."
 print("%-8s %12s %12s %8s  %s" % ("species", "model cm-3", "paper cm-3", "ratio", "source"))

@@ -1,0 +1,33 @@
+{
+"time": "0.005",
+"fields": {
+"electron": {
+"cells": 1,
+"stride": 1,
+"values": [
+1113120412000000.0
+]
+},
+"Te": {
+"cells": 1,
+"stride": 1,
+"values": [
+300.0
+]
+},
+"CO": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.268918091e+20
+]
+},
+"O": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.154780335e+20
+]
+}
+}
+}

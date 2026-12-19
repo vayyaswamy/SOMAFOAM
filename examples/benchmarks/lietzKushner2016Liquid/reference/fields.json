@@ -1,0 +1,61 @@
+{
+"time": "0.006",
+"fields": {
+"electron": {
+"cells": 1,
+"stride": 1,
+"values": [
+100000000000000.0
+]
+},
+"Te": {
+"cells": 1,
+"stride": 1,
+"values": [
+300.0
+]
+},
+"O3": {
+"cells": 1,
+"stride": 1,
+"values": [
+4.373018693e+20
+]
+},
+"NO": {
+"cells": 1,
+"stride": 1,
+"values": [
+9.559346516e+18
+]
+},
+"NO2": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.038905974e+18
+]
+},
+"H2O2aq": {
+"cells": 1,
+"stride": 1,
+"values": [
+5.204751901e+17
+]
+},
+"NO3maq": {
+"cells": 1,
+"stride": 1,
+"values": [
+1.815147853e+16
+]
+},
+"H3Opaq": {
+"cells": 1,
+"stride": 1,
+"values": [
+4.16089029e+19
+]
+}
+}
+}

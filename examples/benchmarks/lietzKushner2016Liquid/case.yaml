@@ -1,0 +1,21 @@
+# The base case of Lietz and Kushner (2016), J. Phys. D 49 425204, with its 1 mm water layer: the gas of
+# ../lietzKushner2016Gas (humid air over a 1 cm2 x 2 mm gap, 10 ns pulses at 500 Hz, 5000 pulses) above a
+# well-stirred liquid in the same chemistry (liquid: section, scripts/somacase/liquid.py). Transfer by their eqs. 2
+# and 4-6 in linear form with Lambda = gap/pi and their Table 1 Henry constants; the 44 liquid reactions of their
+# Table 2 with the corrigendum (humid_air_nfix/liquid_reactions.csv). The liquid fraction of the plasma boundary f_l
+# is not stated in the paper; 0.5 is assumed. Pulse energy and gas mechanism differ from theirs as in the gas case.
+# compare.py checks O3, NO2, HNO2, H2O2 and HO2NO2 at 10 s against the text of the paper and prints the liquid.
+geometry: {type: 0D, gap: 2mm, area: 1cm2}
+gas:
+  chemistry: humid_air_nfix
+  variant: fallback
+  pressure: 1atm
+  temperature: 300K
+  composition: {N2: 0.7629, O2: 0.2022, H2O: 0.0349}
+liquid: {depth: 1mm, areaFraction: 0.5, henry: lietz2016}
+drive:
+  pulses: {frequency: 500Hz, energy: 213.3J/m3, width: 10ns}
+  seed: 1e14
+  seedIon: N2p
+run: {end: 5000 cycles, write: 500 cycles}
+output: {probeEvery: 20}

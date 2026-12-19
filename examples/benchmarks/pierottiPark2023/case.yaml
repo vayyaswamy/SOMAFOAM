@@ -1,0 +1,21 @@
+# The parametric SDBD model of Park et al. (2018) as run by Pierotti et al. (2023), Plasma Sources Sci. Technol. 32
+# 064005, Fig. 5: dry air (N2 1.96e19, O2 5.2e18 cm-3) at 300 K in a closed box, 36 neutral reactions (chemistry set
+# sdbd_park), with the discharge represented only by O, N2(A) and O2(a) held at their fitted densities (2.5e10, 5e10
+# and 1e11 cm-3) and by N2(v > 12) prescribed in time with Tv0 4220 K and tau_v 7.8 s (N2v.dat, make_n2v.py). Every
+# input is given in the caption of Fig. 5 and in Table 2, so the run reproduces their simulation with the same
+# parameters. compare.py checks O3 and NO2 against the model curves of their Fig. 5 (fig5_model.dat, read from the
+# vector paths of the PDF). There are no electron-impact reactions; the electron and N2+ only satisfy the solver.
+geometry: {type: 0D, gap: 1mm, area: 1cm2}
+gas:
+  chemistry: sdbd_park
+  pressure: 102717Pa            # N = 2.48e25 m-3 at 300 K, the N2 + O2 of Pierotti et al.
+  temperature: 300K
+  composition: {N2: 0.790323, O2: 0.209677}
+  initial: {electron: 1e4, default: 1e10}
+  fixed: {O: 2.5e16, N2A: 5e16, O2a: 1e17, N2v: {file: N2v.dat}}
+drive:
+  electronTemperature: 300K
+  seedIon: N2p
+numerics: {dtOn: 0.05s}
+run: {end: 230s, write: 10s}
+output: {probeEvery: 4}

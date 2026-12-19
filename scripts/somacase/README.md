@@ -114,6 +114,28 @@ listed under `evolving` is instead a solved species that starts at its feed dens
 reaction; only the third body M is folded with the total density. One background gas must stay fixed as the
 closure gas of the mass fractions, normally N2, whose loss to NOx is negligible.
 
+In a 0D case, `fixed` holds species at a prescribed density in the coupled step, as parametric global models do. A
+number holds that density [1/m3], and a table or a two-column file (t [s], n [1/m3]) is interpolated linearly in time
+and held at its last value. A fixed species takes part in every reaction but is neither made nor consumed by them
+(`examples/benchmarks/pierottiPark2023`).
+
+    gas:
+      fixed: {O: 2.5e16, N2A: 5e16, N2v: {file: N2v.dat}}    # or N2v: {table: [[0, 0], [10s, 1e20]]}
+
+## liquid
+
+A well-stirred water layer under a 0D gas volume, solved inside the chemistry (`scripts/somacase/liquid.py`):
+
+    liquid:
+      depth: 1mm                  # water of the same area as the gas column (geometry: gap and area)
+      areaFraction: 0.5           # f_l, the liquid fraction of the plasma boundary
+      henry: sander               # sander (liquid_transfer.csv of the set) or lietz2016 (Table 1 of Lietz and Kushner)
+      exclude: [N2]               # gases without transfer
+
+The transfer follows Lietz and Kushner (2016) in linear form, k_g (n_g - n_l/H) with k_g = f_l D/(gap/pi)^2, and the
+liquid reactions are those of the set's liquid_reactions.csv. The dissolved densities are written per unit gas
+volume, so the concentration in M is n (V_g/V_l)/6.022e26 (`examples/benchmarks/lietzKushner2016Liquid/compare.py`).
+
 ## patches
 
 Each patch of the mesh by name (an interface by the dielectric's name):

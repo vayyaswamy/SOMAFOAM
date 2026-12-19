@@ -1,0 +1,19 @@
+name,charge,mass_amu,composition,role,D_m2s,mu_m2Vs,source,notes
+N2,0,28.0134,N:2,background,2e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+O2,0,31.9988,O:2,background,2.1e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+electron,-1,0.000548,,solved,,,,
+N2p,1,28.0129,N:2,solved,,1.9e-4,,
+O,0,15.9994,O:1,solved,5.6e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",fixed density in the Park model
+O3,0,47.9982,O:3,solved,1.7e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+O2a,0,31.9988,O:2,solved,2.1e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",O2(a1Delta_g); fixed density in the Park model
+N,0,14.0067,N:1,solved,5e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+N2D,0,14.0067,N:1,solved,5e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",N(2D)
+N2A,0,28.0134,N:2,solved,2e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",N2(A3Sigma_u+); fixed density in the Park model
+N2v,0,28.0134,N:2,solved,2e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",N2(v > 12); density prescribed in time (Pierotti eqs. 2-3)
+NO,0,30.0061,N:1 O:1,solved,2.3e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+NO2,0,46.0055,N:1 O:2,solved,1.6e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+NO3,0,62.0049,N:1 O:3,solved,1.2e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+N2O,0,44.0128,N:2 O:1,solved,1.6e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+N2O3,0,76.0116,N:2 O:3,solved,1e-05,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+N2O4,0,92.011,N:2 O:4,solved,9e-06,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
+N2O5,0,108.0104,N:2 O:5,solved,9e-06,,"D: as air_ozone_nox where present, else estimated (0D: unused)",
